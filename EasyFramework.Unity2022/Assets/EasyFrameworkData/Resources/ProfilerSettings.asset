@@ -22,4 +22,3 @@ MonoBehaviour:
   recorderBgColor: {r: 0, g: 0, b: 0, a: 0.8}
   recorderFontColor: {r: 1, g: 1, b: 1, a: 1}
   recorderFontSize: 30
-  multipleCameraDebugBehaviour: 0
