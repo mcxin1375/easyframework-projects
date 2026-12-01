@@ -12,3 +12,11 @@ EasyFramework 是面向 Unity 项目的模块化 C# 框架，通过统一入口�
 ```shell
 dotnet build EasyFramework.Tools/EasyFramework.Tools.slnx
 ```
+
+将当前 Excel 工具发布到 Unity 包的 `Tool~` 目录（Windows x64，依赖 .NET 10 运行时的单文件）：
+
+```shell
+dotnet publish EasyFramework.Tools/EasyFramework.Excel/EasyFramework.Excel.csproj -c Release -r win-x64 --self-contained false -p:DebugType=none -p:DebugSymbols=false -o EasyFramework.Unity2022/Packages/easyframework-unity/Tool~/EasyFramework.Excel
+```
+
+在 Unity 中选择 `Install > Tools`，将包内工具复制到项目根目录的 `EasyFramework.Tools`。运行 Excel 工具的机器需要安装 Windows x64 版 .NET 10 Runtime。
