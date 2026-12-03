@@ -14,7 +14,7 @@
       "depth": 0,
       "source": "git",
       "dependencies": {},
-      "hash": "fd32708e7f5106f0ffa375bcfe43342ee594c1e5"
+      "hash": "7e74e59637055b535d50f41b69c94605da2a7a40"
     },
     "com.coplaydev.unity-mcp": {
       "version": "https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#main",
