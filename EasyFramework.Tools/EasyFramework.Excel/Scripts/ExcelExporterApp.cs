@@ -10,24 +10,28 @@ internal static class ExcelExporterApp
     {
         try
         {
-            var options = CliOptions.Parse(args);
-            if (options is null) return 2;
-            var inputExists = Directory.Exists(options.InputDirectory);
-            var inputSettingsPath = Path.Combine(options.InputDirectory, "#_Settings.xlsx");
-            var defaultSettingsPath = Path.Combine(AppContext.BaseDirectory, "Settings", "#_Settings.xlsx");
-            var settingsPath = inputExists && File.Exists(inputSettingsPath) ? inputSettingsPath : defaultSettingsPath;
-            if (!File.Exists(settingsPath)) throw new ExportException($"Settings path does not exist: {settingsPath}");
+            if (args.Length != 0 && (args.Length != 2 || !args[0].Equals("--config", StringComparison.OrdinalIgnoreCase)))
+            {
+                Console.Error.WriteLine("Usage: EasyFramework.Excel [--config <config-file>]");
+                return 2;
+            }
+            var settingsPath = args.Length == 0 ? Path.Combine(AppContext.BaseDirectory, "EasyFramework.Excel.Config.json") : Path.GetFullPath(args[1]);
             var settings = SettingsReader.Read(settingsPath);
-            if (!inputExists) throw new ExportException($"Input path does not exist: {options.InputDirectory}");
+            var settingsDirectory = Path.GetDirectoryName(settingsPath)!;
+            var inputDirectory = Path.GetFullPath(settings.InputExcelPath, settingsDirectory);
+            var codeDirectory = Path.GetFullPath(settings.OutputScriptPath, settingsDirectory);
+            var dataDirectory = Path.GetFullPath(settings.OutputDataPath, settingsDirectory);
+            if (!Directory.Exists(inputDirectory)) throw new ExportException($"Input path does not exist: {inputDirectory}");
+            if (Overlaps(inputDirectory, codeDirectory) || Overlaps(inputDirectory, dataDirectory) || Overlaps(codeDirectory, dataDirectory))
+                throw new ExportException("Input, code output and data output directories must not overlap.");
             var model = new ExportModel(settings);
-            var codeDirectory = options.CodeDirectory ?? ResolveOutputPath(options.InputDirectory, settings.OutputScriptPath, "Code");
-            var dataDirectory = options.DataDirectory ?? ResolveOutputPath(options.InputDirectory, settings.OutputDataPath, "Data");
-            var files = Directory.EnumerateFiles(options.InputDirectory, "*.xlsx", SearchOption.AllDirectories)
+            var files = Directory.EnumerateFiles(inputDirectory, "*.xlsx", SearchOption.AllDirectories)
                 .Where(p => !Path.GetFileName(p).StartsWith("~$", StringComparison.OrdinalIgnoreCase))
                 .Where(p => !Path.GetFileName(p).StartsWith('#'))
-                .Where(p => !Path.GetRelativePath(options.InputDirectory, p).Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).SkipLast(1).Any(x => x.StartsWith('#')))
+                .Where(p => !Path.GetRelativePath(inputDirectory, p).Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).SkipLast(1).Any(x => x.StartsWith('#')))
                 .ToArray();
-            Console.WriteLine($"Input: {options.InputDirectory}");
+            Console.WriteLine($"Configuration: {settingsPath}");
+            Console.WriteLine($"Input: {inputDirectory}");
             Console.WriteLine($"Code output: {codeDirectory}");
             Console.WriteLine($"Data output: {dataDirectory}");
             Console.WriteLine($"Excel files: {files.Length}");
@@ -47,12 +51,19 @@ internal static class ExcelExporterApp
             OutputWriter.ClearDirectory(codeDirectory);
             OutputWriter.ClearDirectory(dataDirectory);
             CodeGenerator.Write(codeDirectory, model);
-            DataGenerator.Write(dataDirectory, model, options.BinaryOverride ?? settings.Binary);
+            DataGenerator.Write(dataDirectory, model, settings.OutputDataType.Equals("binary", StringComparison.OrdinalIgnoreCase));
             Console.WriteLine($"Exported {model.Tables.Count} tables and {model.Enums.Count} enums.");
             return 0;
         }
         catch (ExportException ex) { Console.Error.WriteLine("ERROR: " + ex.Message); return 1; }
         catch (Exception ex) { Console.Error.WriteLine("ERROR: " + ex); return 1; }
     }
-    private static string ResolveOutputPath(string inputDirectory, string? configuredPath, string fallbackName) => string.IsNullOrWhiteSpace(configuredPath) ? Path.Combine(inputDirectory, fallbackName) : Path.GetFullPath(Path.Combine(inputDirectory, configuredPath));
+    private static bool Overlaps(string first, string second)
+    {
+        first = first.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        second = second.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        return first.Equals(second, StringComparison.OrdinalIgnoreCase)
+               || first.StartsWith(second + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
+               || second.StartsWith(first + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+    }
 }

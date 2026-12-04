@@ -19,4 +19,13 @@ dotnet build EasyFramework.Tools/EasyFramework.Tools.slnx
 dotnet publish EasyFramework.Tools/EasyFramework.Excel/EasyFramework.Excel.csproj -c Release -r win-x64 --self-contained false -p:DebugType=none -p:DebugSymbols=false -o EasyFramework.Unity2022/Packages/easyframework-unity/Tool~/EasyFramework.Excel
 ```
 
-在 Unity 中选择 `EasyFramework > Editor > Install Tools`，将包内工具复制到项目根目录的 `EasyFramework.Tools`。运行 Excel 工具的机器需要安装 Windows x64 版 .NET 10 Runtime。
+在 Unity 中选择 `EasyFramework > Editor > Install Tools~`，将尚不存在的包内工具目录复制到项目根目录的 `EasyFramework.Tools`；已有工具目录会跳过。运行 Excel 工具的机器需要安装 Windows x64 版 .NET 10 Runtime。
+
+发布目录中，`EasyFramework.Excel.exe`、默认配置 `EasyFramework.Excel.Config.json` 和工作簿示例 `#Template.xlsx` 位于同一目录。修改 JSON 配置输入、输出路径和导出格式后执行：
+
+```shell
+EasyFramework.Excel.exe
+EasyFramework.Excel.exe --config <配置文件路径>
+```
+
+未指定 `--config` 时读取可执行文件旁的默认配置。JSON 中的相对路径以该配置文件所在目录为基准，导出会清空配置的代码和数据输出目录。具体配置字段及 Unity 导入方式见 [ExcelImporter](EasyFramework.Unity2022/Packages/easyframework-unity/Documentation/Editor/ExcelImporter.md)。

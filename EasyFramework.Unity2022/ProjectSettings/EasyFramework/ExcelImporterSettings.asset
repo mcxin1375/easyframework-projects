@@ -12,17 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b044fafa4a7bf474381919624e3929f9, type: 3}
   m_Name: ExcelImporterSettings
   m_EditorClassIdentifier: 
-  excelDirectory: ../Config/Excels
-  codeOutputDirectory: Assets/Scripts/Config
-  dataOutputDirectory: Assets/Res_DLC/Config
-  useWorkbookSettings: 1
-  outputFormat: 0
-  tableNamespace: Game
-  classPrefix: 
-  classSuffix: 
-  outputDataFileName: ConfigData.bytes
-  rowDesc: 1
-  rowKey: 2
-  rowType: 3
-  rowCS: 5
-  rowDataIndex: 6
+  configFilePath: EasyFramework.Tools/EasyFramework.Excel/EasyFramework.Excel.Config.json
