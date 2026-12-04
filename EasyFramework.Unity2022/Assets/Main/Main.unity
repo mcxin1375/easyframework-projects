@@ -303,7 +303,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a3476c024b61e8e41bf0f1a103583cbe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  assemblyName: EasyFramework.Samples
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

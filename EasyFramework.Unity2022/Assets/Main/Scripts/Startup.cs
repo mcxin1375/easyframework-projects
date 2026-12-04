@@ -28,6 +28,8 @@ namespace EasyFramework.Samples
 
             await F.InitializeAsync();
             await MainController.Instance.EnterAsync();
+            
+            F.WindowManager.Close<AwakeWindow>();
         }
     }
 }

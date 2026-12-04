@@ -6,7 +6,6 @@ namespace EasyFramework.Samples
         protected override async ETask OnEnterAsync()
         {
             await F.WindowManager.OpenAsync<MainWindow>();
-            F.WindowManager.Close<AwakeWindow>();
         }
     }
 }

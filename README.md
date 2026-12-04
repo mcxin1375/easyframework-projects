@@ -19,4 +19,4 @@ dotnet build EasyFramework.Tools/EasyFramework.Tools.slnx
 dotnet publish EasyFramework.Tools/EasyFramework.Excel/EasyFramework.Excel.csproj -c Release -r win-x64 --self-contained false -p:DebugType=none -p:DebugSymbols=false -o EasyFramework.Unity2022/Packages/easyframework-unity/Tool~/EasyFramework.Excel
 ```
 
-在 Unity 中选择 `Install > Tools`，将包内工具复制到项目根目录的 `EasyFramework.Tools`。运行 Excel 工具的机器需要安装 Windows x64 版 .NET 10 Runtime。
+在 Unity 中选择 `EasyFramework > Editor > Install Tools`，将包内工具复制到项目根目录的 `EasyFramework.Tools`。运行 Excel 工具的机器需要安装 Windows x64 版 .NET 10 Runtime。
