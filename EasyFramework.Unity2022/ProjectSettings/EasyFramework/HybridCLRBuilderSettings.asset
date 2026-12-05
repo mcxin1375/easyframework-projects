@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a1c6d9cdc8131784bad6e2d6062aa3fc, type: 3}
   m_Name: HybridCLRBuilderSettings
   m_EditorClassIdentifier: 
-  loadAll: 1
   customLoadDlls: []
   stripDlls: []
-  hybridClrGenerateAll: 1
+  enterType: HotUpdate
+  enterMethod: Enter

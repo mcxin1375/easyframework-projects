@@ -1,5 +1,7 @@
 
-namespace EasyFramework.Samples
+using EasyFramework;
+
+namespace Game.Runtime
 {
 
     public class MainWindowUI : WindowComponent

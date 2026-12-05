@@ -15,5 +15,5 @@ MonoBehaviour:
   maxCacheNum: 10
   buildName: 1
   buildMode: 1
+  copyToStreamingAssets: 1
   releaseVersion: 
-  copyVersionToStreamingAssets: 1

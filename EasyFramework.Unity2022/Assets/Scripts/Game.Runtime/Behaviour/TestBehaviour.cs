@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace EasyFramework.Samples
+namespace Game.Runtime
 {
     public class TestBehaviour : MonoBehaviour
     {

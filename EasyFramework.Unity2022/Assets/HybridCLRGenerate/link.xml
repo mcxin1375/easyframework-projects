@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<linker>
+  <assembly fullname="EasyFramework">
+    <type fullname="EasyFramework.Controller`1" preserve="all" />
+    <type fullname="EasyFramework.ETask" preserve="all" />
+    <type fullname="EasyFramework.ETaskMethodBuilder" preserve="all" />
+    <type fullname="EasyFramework.ETask`1" preserve="all" />
+    <type fullname="EasyFramework.ETask`1/Awaiter" preserve="all" />
+    <type fullname="EasyFramework.F" preserve="all" />
+    <type fullname="EasyFramework.FDebug" preserve="all" />
+    <type fullname="EasyFramework.IWindowManager" preserve="all" />
+    <type fullname="EasyFramework.IWindowUI" preserve="all" />
+    <type fullname="EasyFramework.IWindowUI`1" preserve="all" />
+    <type fullname="EasyFramework.UIGridItemBehaviour`1" preserve="all" />
+    <type fullname="EasyFramework.UIScrollRectBehaviour" preserve="all" />
+    <type fullname="EasyFramework.UIScrollRectList`2" preserve="all" />
+    <type fullname="EasyFramework.UnityHelper" preserve="all" />
+    <type fullname="EasyFramework.Window" preserve="all" />
+    <type fullname="EasyFramework.WindowBehaviour`1" preserve="all" />
+    <type fullname="EasyFramework.WindowComponent" preserve="all" />
+    <type fullname="EasyFramework.WindowConfigAttribute" preserve="all" />
+  </assembly>
+  <assembly fullname="System">
+    <type fullname="System.CodeDom.Compiler.GeneratedCodeAttribute" preserve="all" />
+    <type fullname="System.ComponentModel.EditorBrowsableAttribute" preserve="all" />
+    <type fullname="System.ComponentModel.EditorBrowsableState" preserve="all" />
+  </assembly>
+  <assembly fullname="UnityEngine.CoreModule">
+    <type fullname="UnityEngine.Component" preserve="all" />
+    <type fullname="UnityEngine.GameObject" preserve="all" />
+    <type fullname="UnityEngine.MonoBehaviour" preserve="all" />
+    <type fullname="UnityEngine.Object" preserve="all" />
+    <type fullname="UnityEngine.Time" preserve="all" />
+    <type fullname="UnityEngine.Transform" preserve="all" />
+    <type fullname="UnityEngine.Vector3" preserve="all" />
+  </assembly>
+  <assembly fullname="mscorlib">
+    <type fullname="System.Array" preserve="all" />
+    <type fullname="System.Byte" preserve="all" />
+    <type fullname="System.Diagnostics.DebuggableAttribute" preserve="all" />
+    <type fullname="System.Diagnostics.DebuggableAttribute/DebuggingModes" preserve="all" />
+    <type fullname="System.Diagnostics.DebuggerHiddenAttribute" preserve="all" />
+    <type fullname="System.Exception" preserve="all" />
+    <type fullname="System.Int32" preserve="all" />
+    <type fullname="System.Object" preserve="all" />
+    <type fullname="System.Reflection.BindingFlags" preserve="all" />
+    <type fullname="System.Runtime.CompilerServices.AsyncStateMachineAttribute" preserve="all" />
+    <type fullname="System.Runtime.CompilerServices.CompilationRelaxationsAttribute" preserve="all" />
+    <type fullname="System.Runtime.CompilerServices.CompilerGeneratedAttribute" preserve="all" />
+    <type fullname="System.Runtime.CompilerServices.IAsyncStateMachine" preserve="all" />
+    <type fullname="System.Runtime.CompilerServices.RuntimeCompatibilityAttribute" preserve="all" />
+    <type fullname="System.Runtime.CompilerServices.RuntimeHelpers" preserve="all" />
+    <type fullname="System.RuntimeFieldHandle" preserve="all" />
+    <type fullname="System.Type" preserve="all" />
+    <type fullname="System.ValueType" preserve="all" />
+  </assembly>
+</linker>

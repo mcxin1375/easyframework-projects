@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Main
+namespace Game.Runtime
 {
     public class DestroyBehaviour : MonoBehaviour
     {
