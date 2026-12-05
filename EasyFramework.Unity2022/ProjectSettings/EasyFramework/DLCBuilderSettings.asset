@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: DLCBuilderSettings
   m_EditorClassIdentifier: 
   maxCacheNum: 10
-  buildName: 1
-  buildMode: 1
+  dlcNameType: 1
+  dlcModeOptions: 1
   copyToStreamingAssets: 1
   releaseVersion: 

@@ -11,7 +11,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // }}
 
     // {{ constraint implement type
-    // }}
+    // }} 
 
     // {{ AOT generic types
     // EasyFramework.Controller<object>
@@ -65,7 +65,9 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
 
     public void RefMethods()
     {
-        // System.Void EasyFramework.ETaskMethodBuilder.AwaitUnsafeOnCompleted<EasyFramework.ETask.Awaiter<object>,EasyFramework.Samples.MainController.<OnEnterAsync>d__0>(EasyFramework.ETask.Awaiter<object>&,EasyFramework.Samples.MainController.<OnEnterAsync>d__0&)
-        // System.Void EasyFramework.ETaskMethodBuilder.Start<EasyFramework.Samples.MainController.<OnEnterAsync>d__0>(EasyFramework.Samples.MainController.<OnEnterAsync>d__0&)
+        // System.Void EasyFramework.ETaskMethodBuilder.AwaitUnsafeOnCompleted<EasyFramework.ETask.Awaiter<object>,Game.Runtime.HotUpdate.<Enter>d__0>(EasyFramework.ETask.Awaiter<object>&,Game.Runtime.HotUpdate.<Enter>d__0&)
+        // System.Void EasyFramework.ETaskMethodBuilder.AwaitUnsafeOnCompleted<EasyFramework.ETask.Awaiter<object>,Game.Runtime.MainController.<OnEnterAsync>d__0>(EasyFramework.ETask.Awaiter<object>&,Game.Runtime.MainController.<OnEnterAsync>d__0&)
+        // System.Void EasyFramework.ETaskMethodBuilder.Start<Game.Runtime.HotUpdate.<Enter>d__0>(Game.Runtime.HotUpdate.<Enter>d__0&)
+        // System.Void EasyFramework.ETaskMethodBuilder.Start<Game.Runtime.MainController.<OnEnterAsync>d__0>(Game.Runtime.MainController.<OnEnterAsync>d__0&)
     }
 }

@@ -12,11 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 298b6eff461ede544b29b1794b3d4e91, type: 3}
   m_Name: AppSettings
   m_EditorClassIdentifier: 
+  companyName: companyName
+  productName: productName
   appName: MainApp
   bundleIdentifier: cn.cookie.easyframework
   ver1: 0
   ver2: 0
   ver3: 1
   buildIndex: 0
-  dlcURL: http://172.28.252.199/EasyFramework/DLCBuilder
-  appVersionURL: http://172.28.252.199/EasyFramework/DLCBuilder/{Platform}/LatestVersion.json
+  dlcBuilderUrl: http://192.168.3.2/DLCBuilder
+  dlcVersionUrl: http://192.168.3.2/DLCBuilder/{Platform}/LatestVersion.json

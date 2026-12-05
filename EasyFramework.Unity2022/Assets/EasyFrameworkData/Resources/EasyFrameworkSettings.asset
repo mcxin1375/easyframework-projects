@@ -16,7 +16,6 @@ MonoBehaviour:
   abSuffix: .ab
   resLoaderEditorMode: 1
   resRequestAliveTime: 60
-  streamingAssetsResRelativePath: DLC
   resLoaderMode: 0
   dlcVersionIndex: 1
   downloadParallel: 3
