@@ -31,4 +31,4 @@ EasyFramework.Excel.exe --config <配置文件路径>
 
 未指定 `--config` 时读取可执行文件旁的默认配置。JSON 中的相对路径以该配置文件所在目录为基准，导出会清空配置的代码和数据输出目录。具体配置字段及 Unity 导入方式见 [ExcelImporter](EasyFramework.Unity2022/Packages/easyframework-unity/Documentation/Editor/ExcelImporter.md)。
 
-SSH 工具使用 JSON 配置 FTP/SFTP 连接及上传目录、单文件映射；工具目录中的 `EasyFramework.SSH.Config.example.json` 提供带中文注释的示例，通过文件大小和修改时间跳过未变化的文件。Unity 中可在 `Project Settings > EasyFramework Tools > SSHUploader` 编辑并执行，详见 [SSHUploader](EasyFramework.Unity2022/Packages/easyframework-unity/Documentation/Editor/SSHUploader.md)。
+SSH 工具使用 JSON 配置 FTP/SFTP 连接及上传目录、单文件映射；工具目录中的 `EasyFramework.SSH.Config.example.json` 提供带中文注释的示例，通过文件大小和修改时间跳过未变化的文件。Unity 中可在 `Project Settings > EasyFramework Tools > SSHUploader` 编辑并启动，在独立命令行窗口查看进度，详见 [SSHUploader](EasyFramework.Unity2022/Packages/easyframework-unity/Documentation/Editor/SSHUploader.md)。

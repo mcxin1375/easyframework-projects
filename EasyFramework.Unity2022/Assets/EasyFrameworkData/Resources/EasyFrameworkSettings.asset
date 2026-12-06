@@ -18,6 +18,7 @@ MonoBehaviour:
   resRequestAliveTime: 60
   resLoaderMode: 1
   dlcVersionIndex: 1
+  dlcDownloadLog: 1
   downloadParallel: 3
   unzipParallel: 3
   maxRetryCount: 3

@@ -7,20 +7,33 @@ internal static class SshApp
     {
         Console.OutputEncoding = Encoding.UTF8;
         Console.InputEncoding = Encoding.UTF8;
+        var pauseOnExit = args.Length > 0 && args[^1].Equals("--pause", StringComparison.OrdinalIgnoreCase);
+        var argumentCount = pauseOnExit ? args.Length - 1 : args.Length;
         try
         {
-            if (args.Length != 0 && (args.Length != 2 || !args[0].Equals("--config", StringComparison.OrdinalIgnoreCase)))
+            if (argumentCount != 0 && (argumentCount != 2 || !args[0].Equals("--config", StringComparison.OrdinalIgnoreCase)))
             {
-                Console.Error.WriteLine("Usage: EasyFramework.SSH [--config <config-file>]");
+                Console.Error.WriteLine("Usage: EasyFramework.SSH [--config <config-file>] [--pause]");
                 return 2;
             }
 
-            var path = args.Length == 0 ? Path.Combine(AppContext.BaseDirectory, "EasyFramework.SSH.Config.json") : Path.GetFullPath(args[1]);
+            var path = argumentCount == 0 ? Path.Combine(AppContext.BaseDirectory, "EasyFramework.SSH.Config.json") : Path.GetFullPath(args[1]);
+            Console.WriteLine($"读取配置：{path}");
             var settings = ReadSettings(path);
+            Console.WriteLine("正在扫描本地文件...");
             var files = settings.ResolveFiles(Path.GetDirectoryName(path)!);
+            Console.WriteLine($"待检查文件：{files.Count}");
             using IRemoteStore remote = settings.Protocol.Equals("SFTP", StringComparison.OrdinalIgnoreCase)
                 ? new SftpStore(settings) : new FtpStore(settings);
+            Console.WriteLine($"正在连接 {settings.Protocol} 服务器 {settings.Host}...");
             remote.Connect();
+            Console.WriteLine("服务器连接成功。");
+            var configDirectory = Path.GetDirectoryName(path)!;
+            foreach (var mapping in settings.Directories.Concat(settings.Files))
+            {
+                Console.WriteLine($"LocalPath : {Path.GetFullPath(mapping.LocalPath, configDirectory)}");
+                Console.WriteLine($"RemotePath: {mapping.RemotePath}");
+            }
             var (uploaded, skipped) = FileUploader.Upload(files, remote);
             Console.WriteLine($"Completed: {uploaded} uploaded, {skipped} unchanged.");
             return 0;
@@ -29,6 +42,14 @@ internal static class SshApp
         {
             Console.Error.WriteLine("ERROR: " + ex.Message);
             return 1;
+        }
+        finally
+        {
+            if (pauseOnExit && !Console.IsInputRedirected)
+            {
+                Console.WriteLine("执行结束，按任意键关闭窗口。");
+                Console.ReadKey(true);
+            }
         }
     }
 

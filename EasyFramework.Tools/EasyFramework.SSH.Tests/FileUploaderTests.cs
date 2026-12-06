@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Xunit;
 
 public sealed class FileUploaderTests : IDisposable
@@ -28,6 +29,153 @@ public sealed class FileUploaderTests : IDisposable
         remote.Uploaded.Clear();
         Assert.Equal((0, 4), FileUploader.Upload(files, remote));
         Assert.Empty(remote.Uploaded);
+    }
+
+    [Fact]
+    public void Upload_ReportsOneProgressLineForMultipleFiles()
+    {
+        Directory.CreateDirectory(_root);
+        var files = Enumerable.Range(0, 12).Select(i =>
+        {
+            var path = Path.Combine(_root, $"file-{i}.dat");
+            File.WriteAllText(path, "12345678");
+            return new UploadFile(path, $"/remote/file-{i}.dat");
+        }).ToArray();
+        var original = Console.Out;
+        using var output = new StringWriter();
+        try
+        {
+            Console.SetOut(output);
+            FileUploader.Upload(files, new FakeStore(), interactive: false);
+        }
+        finally { Console.SetOut(original); }
+
+        var lines = output.ToString().Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        Assert.Single(lines);
+        Assert.Contains("[12/12]", lines[0]);
+        Assert.Contains("[####################]", lines[0]);
+        Assert.Contains("100%", lines[0]);
+    }
+
+    [Fact]
+    public void Upload_UpdatesTheSameConsoleLineForUploadsAndSkips()
+    {
+        Directory.CreateDirectory(_root);
+        var remote = new FakeStore();
+        var files = Enumerable.Range(0, 12).Select(i =>
+        {
+            var path = Path.Combine(_root, $"file-{i}.dat");
+            File.WriteAllText(path, "12345678");
+            if (i % 3 == 0)
+            {
+                var info = new FileInfo(path);
+                remote.Files[$"/remote/file-{i}.dat"] = new RemoteFile(info.Length, info.LastWriteTimeUtc);
+            }
+            return new UploadFile(path, $"/remote/file-{i}.dat");
+        }).ToArray();
+        var original = Console.Out;
+        using var output = new StringWriter();
+        try
+        {
+            Console.SetOut(output);
+            Assert.Equal((8, 4), FileUploader.Upload(files, remote, interactive: true));
+        }
+        finally { Console.SetOut(original); }
+
+        var text = output.ToString();
+        Assert.Single(text.Split('\n', StringSplitOptions.RemoveEmptyEntries));
+        Assert.DoesNotContain("file-", text);
+        var frames = Regex.Matches(text, @"\[\s*(\d+)/12\] \[[#-]{20}\]\s*(\d+)%");
+        Assert.True(frames.Count > 12);
+        var percentages = frames.Select(frame => int.Parse(frame.Groups[2].Value)).ToArray();
+        Assert.Equal(percentages.OrderBy(value => value), percentages);
+        Assert.Equal("12", frames[^1].Groups[1].Value);
+        Assert.Equal(100, percentages[^1]);
+    }
+
+    [Fact]
+    public void Upload_FailurePreservesIncompleteProgressAndIdentifiesTheFile()
+    {
+        Directory.CreateDirectory(_root);
+        var local = Path.Combine(_root, "failure.dat");
+        File.WriteAllText(local, "12345678");
+        var original = Console.Out;
+        using var output = new StringWriter();
+        IOException error;
+        try
+        {
+            Console.SetOut(output);
+            error = Assert.Throws<IOException>(() => FileUploader.Upload(
+                new[] { new UploadFile(local, "/remote/failure.dat") },
+                new FakeStore { FailDuringUpload = true }, interactive: true));
+        }
+        finally { Console.SetOut(original); }
+
+        Assert.Contains("50%", output.ToString());
+        Assert.DoesNotContain("100%", output.ToString());
+        Assert.Contains(local, error.Message);
+        Assert.Contains("/remote/failure.dat", error.Message);
+    }
+
+    [Fact]
+    public void Upload_EmptyListShowsCompletedProgress()
+    {
+        var original = Console.Out;
+        using var output = new StringWriter();
+        try
+        {
+            Console.SetOut(output);
+            Assert.Equal((0, 0), FileUploader.Upload(Array.Empty<UploadFile>(), new FakeStore()));
+        }
+        finally { Console.SetOut(original); }
+        Assert.Contains("[0/0]", output.ToString());
+        Assert.Contains("100%", output.ToString());
+    }
+
+    [Fact]
+    public void Upload_ReportsTheCurrentFileBeforeTransferCompletes()
+    {
+        Directory.CreateDirectory(_root);
+        var local = Path.Combine(_root, "large.ab");
+        File.WriteAllText(local, "contents");
+        var remote = new FakeStore();
+        var original = Console.Out;
+        using var output = new StringWriter();
+        string? duringUpload = null;
+        remote.BeforeUpload = () => duringUpload = output.ToString();
+        try
+        {
+            Console.SetOut(output);
+            FileUploader.Upload(new[] { new UploadFile(local, "/assets/large.ab") }, remote, interactive: true);
+        }
+        finally { Console.SetOut(original); }
+
+        Assert.NotNull(duringUpload);
+        Assert.Contains("[0/1]", duringUpload);
+        Assert.DoesNotContain("large.ab", output.ToString());
+        Assert.Contains("50%", output.ToString());
+        Assert.Contains("100%", output.ToString());
+    }
+
+    [Fact]
+    public void Upload_DoesNotReportProgressBackwardsWhenCallbacksArriveOutOfOrder()
+    {
+        Directory.CreateDirectory(_root);
+        var local = Path.Combine(_root, "large.ab");
+        File.WriteAllText(local, "12345678");
+        var remote = new FakeStore { ProgressSequence = new long[] { 6, 2, 8 } };
+        var original = Console.Out;
+        using var output = new StringWriter();
+        try
+        {
+            Console.SetOut(output);
+            FileUploader.Upload(new[] { new UploadFile(local, "/assets/large.ab") }, remote, interactive: true);
+        }
+        finally { Console.SetOut(original); }
+
+        Assert.Contains("75%", output.ToString());
+        Assert.DoesNotContain("25%", output.ToString());
+        Assert.Contains("100%", output.ToString());
     }
 
     [Fact]
@@ -118,12 +266,23 @@ public sealed class FileUploaderTests : IDisposable
     {
         public readonly Dictionary<string, RemoteFile> Files = new();
         public readonly List<string> Uploaded = new();
+        public Action? BeforeUpload;
+        public long[]? ProgressSequence;
+        public bool FailDuringUpload;
         public void Connect() { }
         public RemoteFile? GetFile(string path) => Files.TryGetValue(path, out var file) ? file : null;
-        public void Upload(string localPath, string remotePath, DateTime lastWriteTimeUtc)
+        public void Upload(string localPath, string remotePath, DateTime lastWriteTimeUtc, Action<long> progress)
         {
+            BeforeUpload?.Invoke();
+            var length = new FileInfo(localPath).Length;
+            if (FailDuringUpload)
+            {
+                progress(length / 2);
+                throw new IOException("transfer failed");
+            }
+            foreach (var bytes in ProgressSequence ?? new[] { length / 2, length }) progress(bytes);
             Uploaded.Add(remotePath);
-            Files[remotePath] = new RemoteFile(new FileInfo(localPath).Length, lastWriteTimeUtc);
+            Files[remotePath] = new RemoteFile(length, lastWriteTimeUtc);
         }
         public void Dispose() { }
     }
