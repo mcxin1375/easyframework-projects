@@ -16,7 +16,7 @@ MonoBehaviour:
   abSuffix: .ab
   resLoaderEditorMode: 1
   resRequestAliveTime: 60
-  resLoaderMode: 0
+  resLoaderMode: 1
   dlcVersionIndex: 1
   downloadParallel: 3
   unzipParallel: 3

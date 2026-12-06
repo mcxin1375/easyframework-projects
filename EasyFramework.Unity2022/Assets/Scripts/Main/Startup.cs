@@ -14,13 +14,14 @@ namespace Main
 
         private async ETask Run()
         {
+            AwakeWindow awakeWindow = F.WindowManager.Open<AwakeWindow>();
+            
             await ETask.NextFrame();
             await F.InitializeAsync();
 
-            AwakeWindow awakeWindow = F.WindowManager.Open<AwakeWindow>();
-            await ETask.WaitUntil(() => awakeWindow.PlayLogoCompleted);
-
             await FHybridCLR.Manager.EnterAsync();
+
+            await ETask.WaitUntil(() => awakeWindow.PlayLogoCompleted);
             await ETask.NextFrame();
 
             F.WindowManager.Close<AwakeWindow>();

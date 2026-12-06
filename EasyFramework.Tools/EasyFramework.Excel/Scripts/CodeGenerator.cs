@@ -33,16 +33,12 @@ __MANAGERS__
     public sealed class TableLoader
     {
 __DECLARATIONS__
-        public static TableLoader? Instance { get; private set; }
-
         private TableLoader(__PARAMETERS__)
         {
 __ASSIGNMENTS__
         }
-        public static void LoadInstanceFromFile(string file) { Instance = LoadFromFile(file); }
-        public static void LoadInstanceFromText(string content) { Instance = LoadFromText(content); }
-        internal static TableLoader LoadFromText(string text) { var root = JObject.Parse(text); return new(__JSON__); }
-        internal static TableLoader LoadFromFile(string file) { var payload = File.ReadAllBytes(file); if (payload.Length >= 9 && Encoding.ASCII.GetString(payload, 0, 9) == "EASYEXCEL") { using var stream = new MemoryStream(payload); using var reader = new BinaryReader(stream); reader.ReadBytes(9); if (reader.ReadInt32() != 1 || reader.ReadInt32() != __COUNT__) throw new InvalidDataException("Unsupported binary format."); var length = reader.ReadInt32(); if (length < 0 || length > reader.BaseStream.Length - reader.BaseStream.Position) throw new InvalidDataException("Invalid payload length."); return LoadFromText(Encoding.UTF8.GetString(reader.ReadBytes(length))); } return LoadFromText(Encoding.UTF8.GetString(payload)); }
+        public static TableLoader LoadFromText(string text) { var root = JObject.Parse(text.TrimStart('\uFEFF')); return new(__JSON__); }
+        public static TableLoader LoadFromFile(string file) { var payload = File.ReadAllBytes(file); if (payload.Length >= 9 && Encoding.ASCII.GetString(payload, 0, 9) == "EASYEXCEL") { using var stream = new MemoryStream(payload); using var reader = new BinaryReader(stream); reader.ReadBytes(9); if (reader.ReadInt32() != 1 || reader.ReadInt32() != __COUNT__) throw new InvalidDataException("Unsupported binary format."); var length = reader.ReadInt32(); if (length < 0 || length > reader.BaseStream.Length - reader.BaseStream.Position) throw new InvalidDataException("Invalid payload length."); return LoadFromText(Encoding.UTF8.GetString(reader.ReadBytes(length))); } return LoadFromText(Encoding.UTF8.GetString(payload)); }
     }
 }
 """.Replace("__NS__", ns).Replace("__MANAGERS__", managers).Replace("__DECLARATIONS__", declarations).Replace("__PARAMETERS__", parameters).Replace("__ASSIGNMENTS__", assignments).Replace("__JSON__", json).Replace("__COUNT__", model.Tables.Count.ToString());
