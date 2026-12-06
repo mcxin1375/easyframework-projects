@@ -9,11 +9,13 @@ internal static class SshApp
         Console.InputEncoding = Encoding.UTF8;
         var pauseOnExit = args.Length > 0 && args[^1].Equals("--pause", StringComparison.OrdinalIgnoreCase);
         var argumentCount = pauseOnExit ? args.Length - 1 : args.Length;
+        var reportProgress = (argumentCount == 1 || argumentCount == 3) && args[argumentCount - 1].Equals("--progress", StringComparison.OrdinalIgnoreCase);
+        if (reportProgress) argumentCount--;
         try
         {
             if (argumentCount != 0 && (argumentCount != 2 || !args[0].Equals("--config", StringComparison.OrdinalIgnoreCase)))
             {
-                Console.Error.WriteLine("Usage: EasyFramework.SSH [--config <config-file>] [--pause]");
+                Console.Error.WriteLine("Usage: EasyFramework.SSH [--config <config-file>] [--progress] [--pause]");
                 return 2;
             }
 
@@ -34,7 +36,14 @@ internal static class SshApp
                 Console.WriteLine($"LocalPath : {Path.GetFullPath(mapping.LocalPath, configDirectory)}");
                 Console.WriteLine($"RemotePath: {mapping.RemotePath}");
             }
-            var (uploaded, skipped) = FileUploader.Upload(files, remote);
+            var lastReportedPercent = -1;
+            Action<int, int, int>? progress = reportProgress ? (completed, total, percent) =>
+            {
+                if (percent == lastReportedPercent) return;
+                lastReportedPercent = percent;
+                Console.WriteLine($"EASYFRAMEWORK_SSH_PROGRESS {completed}/{total} {percent}");
+            } : null;
+            var (uploaded, skipped) = FileUploader.Upload(files, remote, reportProgress ? false : null, progress);
             Console.WriteLine($"Completed: {uploaded} uploaded, {skipped} unchanged.");
             return 0;
         }

@@ -118,6 +118,21 @@ public sealed class FileUploaderTests : IDisposable
     }
 
     [Fact]
+    public void Upload_ReportsProgressDuringTransferAndAfterCompletion()
+    {
+        Directory.CreateDirectory(_root);
+        var local = Path.Combine(_root, "progress.dat");
+        File.WriteAllText(local, "12345678");
+        var reports = new List<(int Completed, int Total, int Percent)>();
+        FileUploader.Upload(new[] { new UploadFile(local, "/progress.dat") }, new FakeStore(), interactive: false,
+            progress: (completed, total, percent) => reports.Add((completed, total, percent)));
+
+        Assert.Contains((0, 1, 0), reports);
+        Assert.Contains((0, 1, 50), reports);
+        Assert.Equal((1, 1, 100), reports[^1]);
+    }
+
+    [Fact]
     public void Upload_EmptyListShowsCompletedProgress()
     {
         var original = Console.Out;
@@ -250,6 +265,7 @@ public sealed class FileUploaderTests : IDisposable
         File.WriteAllText(config, "{\"Protocol\": \"SFTP\", \"Host\": \"\"}");
         Assert.Equal(2, SshApp.Run(new[] { "--unknown" }));
         Assert.Equal(1, SshApp.Run(new[] { "--config", config }));
+        Assert.Equal(1, SshApp.Run(new[] { "--config", config, "--progress" }));
     }
 
     private static UploadSettings Settings(List<PathMapping> directories, List<PathMapping> files) => new()

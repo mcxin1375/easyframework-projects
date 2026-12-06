@@ -9,7 +9,7 @@ internal interface IRemoteStore : IDisposable
 
 internal static class FileUploader
 {
-    public static (int Uploaded, int Skipped) Upload(IReadOnlyList<UploadFile> files, IRemoteStore remote, bool? interactive = null)
+    public static (int Uploaded, int Skipped) Upload(IReadOnlyList<UploadFile> files, IRemoteStore remote, bool? interactive = null, Action<int, int, int>? progress = null)
     {
         var uploaded = 0;
         var skipped = 0;
@@ -26,6 +26,7 @@ internal static class FileUploader
             if (completed == lastCount && percent == lastPercent) return;
             lastCount = completed;
             lastPercent = percent;
+            progress?.Invoke(completed, files.Count, percent);
             var filled = percent / 5;
             lastLine = $"[{completed.ToString().PadLeft(digits)}/{files.Count}] [{new string('#', filled)}{new string('-', 20 - filled)}] {percent,3}%";
             if (showUpdates) Console.Write("\r" + lastLine);
