@@ -1,6 +1,6 @@
 using EasyFramework;
 
-namespace Game.Runtime
+namespace Game.Core
 {
     public abstract class GameManager<T> : Singleton<T>, IFrameworkTick where T : GameManager<T>, new()
     {

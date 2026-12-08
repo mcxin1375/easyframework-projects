@@ -3,7 +3,7 @@ using EasyFramework;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Game.Runtime
+namespace Game.Core
 {
     public interface ILoadingWindowHandler
     {
@@ -17,7 +17,7 @@ namespace Game.Runtime
     }
 
     [WindowConfig(Layer = UILayer.Loading, DestroyTime = 0)]
-    public sealed partial class LoadingWindow : Window, IWindowUI<LoadingWindowUI>, ITParams<ILoadingWindowHandler>
+    internal sealed partial class LoadingWindow : Window, IWindowUI<LoadingWindowUI>, ITParams<ILoadingWindowHandler>
     {
         protected override void OnOpen()
         {

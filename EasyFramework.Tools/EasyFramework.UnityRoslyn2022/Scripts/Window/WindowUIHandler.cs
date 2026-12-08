@@ -19,7 +19,7 @@ namespace EasyFramework.UnityRoslyn
                 var className = classSymbol.Name;
                 var typeName = args[0].ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
                 var source = $@"
-    public partial class {className}
+    partial class {className}
     {{
         public {typeName} UI {{ get; private set; }} = new();
 

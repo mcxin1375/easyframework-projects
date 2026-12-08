@@ -5,7 +5,7 @@ EasyFramework 是面向 Unity 项目的模块化 C# 框架，通过统一入口�
 
 框架包、安装方式和核心模块介绍见 [EasyFramework for Unity](https://github.com/mcxin1375/easyframework-unity)。本仓库还包含 Unity 示例工程与配套的 [EasyFramework.Tools](EasyFramework.Tools/) 工具项目。
 
-Unity 示例工程的游戏状态、业务 Controller 和扩展方式见 [游戏架构模板](GAME_ARCHITECTURE.md)。
+Unity 示例工程的游戏状态、业务 Controller 和扩展方式见 [游戏架构模板](GAME_ARCHITECTURE.md)；通用管理器的职责与依赖约定见 [Game.Core 开发规范](GAME_CORE_SPEC.md)。
 
 ## 配套工具
 

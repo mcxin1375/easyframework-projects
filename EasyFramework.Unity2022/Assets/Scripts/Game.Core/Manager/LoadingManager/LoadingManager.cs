@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using EasyFramework;
 
-namespace Game.Runtime
+namespace Game.Core
 {
     public interface ILoadingHandler
     {

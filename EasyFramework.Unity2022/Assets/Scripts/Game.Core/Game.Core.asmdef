@@ -1,6 +1,6 @@
 {
     "name": "Game.Core",
-    "rootNamespace": "",
+    "rootNamespace": "Game.Core",
     "references": [
         "GUID:73325a7e2bce08341b61ab53f0f987ac"
     ],

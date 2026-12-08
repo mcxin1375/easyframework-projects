@@ -1,5 +1,6 @@
 using System.Threading;
 using EasyFramework;
+using Game.Core;
 
 namespace Game.Runtime
 {

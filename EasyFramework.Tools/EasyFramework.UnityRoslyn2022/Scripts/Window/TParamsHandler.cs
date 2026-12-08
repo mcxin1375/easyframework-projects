@@ -46,7 +46,7 @@ namespace EasyFramework.UnityRoslyn
 
                 var source =
 $@"
-    public partial class {className}
+    partial class {className}
     {{
 {paramFields}
 

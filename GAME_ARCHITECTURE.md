@@ -1,6 +1,6 @@
 # 游戏架构模板
 
-示例工程使用 EasyFramework 的 `FlowMachine` 编排游戏流程，使用 Controller 承载各业务模块的核心入口和模块内部流程。业务流程和 Controller 位于 `EasyFramework.Unity2022/Assets/Scripts/Game.Runtime`，公共管理器位于 `EasyFramework.Unity2022/Assets/Scripts/Game.Core`；`Game.Runtime` 引用 `Game.Core`，两者均配置为热更新程序集，不需要修改框架包。
+示例工程使用 EasyFramework 的 `FlowMachine` 编排游戏流程，使用 Controller 承载各业务模块的核心入口和模块内部流程。业务流程和 Controller 位于 `EasyFramework.Unity2022/Assets/Scripts/Game.Runtime`，公共管理器位于 `EasyFramework.Unity2022/Assets/Scripts/Game.Core`；`Game.Runtime` 引用 `Game.Core`，两者均配置为热更新程序集，不需要修改框架包。`Game.Core` 中的 Manager 各自负责独立功能，跨功能组合由业务层完成；程序集依赖、命名和扩展约定见 [Game.Core 开发规范](GAME_CORE_SPEC.md)。
 
 ```text
 Startup → HybridCLR 入口 HotUpdate.Enter → G.InitializeAsync
@@ -39,11 +39,11 @@ await G.GameFlow.EnterAsync<GameMainFlow>();
 
 ## 加载进度
 
-示例通过 `G.LoadingManager` 访问 `LoadingManager` 单例，将实现 `ILoadingHandler` 的任务传给 `Add` 或 `EnterAsync`；后者等待窗口打开。任务通过 `IsLoading` 表示是否仍在加载，通过 `Progress` 提供 0 到 1 的进度，通过 `Weight` 提供大于 0 的整数权重。`Add` 和 `EnterAsync` 会拒绝空任务和非正权重；任务注册期间权重必须始终为正。相同任务不会重复计入进度。
+示例通过 `G.LoadingManager` 访问 `Game.Core.LoadingManager` 单例，将实现 `Game.Core.ILoadingHandler` 的任务传给 `Add` 或 `EnterAsync`；后者等待窗口打开操作完成，但不返回窗口或打开结果。任务通过 `IsLoading` 表示是否仍在加载，通过 `Progress` 提供 0 到 1 的进度，通过 `Weight` 提供大于 0 的整数权重。`Add` 和 `EnterAsync` 会拒绝空任务和非正权重；任务注册期间权重必须始终为正。相同任务不会重复计入进度。
 
 `LoadingManager` 使用 `Σ(任务进度 × 任务权重) / Σ任务权重` 计算总进度，读取时使用各任务当前的权重。已结束的任务按进度 1 计算，无任务时总进度为 1。例如权重分别为 1 和 3 的两个任务，进度分别为 0.5 和 0.25 时，总进度为 0.3125。
 
-`Add` 和 `EnterAsync` 会打开 `LoadingWindow`，窗口使用系统的 `IsLoading` 和总进度展示加载状态，所有任务结束后会将进度显示至 100% 并关闭。`Remove` 只将任务移出进度统计，不会取消实际任务；管理器在所有已注册任务结束后清空任务集合。
+`Add` 和 `EnterAsync` 会请求打开 `LoadingWindow`，窗口使用 `IsLoading` 和总进度展示加载状态，所有任务结束后会将进度显示至 100% 并关闭。`Remove` 只将任务移出进度统计，不会取消实际任务；管理器在所有已注册任务结束后清空任务集合。
 
 ## 当前示例边界
 
