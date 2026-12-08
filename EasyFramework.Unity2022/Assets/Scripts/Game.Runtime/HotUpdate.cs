@@ -8,7 +8,7 @@ namespace Game.Runtime
         {
             FDebug.Log("Game.Runtime: HotUpdate-Enter");
 
-            await MainController.Instance.EnterAsync();
+            await G.InitializeAsync();
         }
     }
 }

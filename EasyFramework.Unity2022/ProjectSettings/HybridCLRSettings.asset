@@ -17,6 +17,7 @@ MonoBehaviour:
   hybridclrRepoURL: https://gitee.com/focus-creative-games/hybridclr
   il2cppPlusRepoURL: https://gitee.com/focus-creative-games/il2cpp_plus
   hotUpdateAssemblyDefinitions:
+  - {fileID: 5897886265953266890, guid: 7d682f692d068214190d4ad66e2111e5, type: 3}
   - {fileID: 5897886265953266890, guid: de6923f80b2147145912454421f60c69, type: 3}
   hotUpdateAssemblies: []
   preserveHotUpdateAssemblies: []

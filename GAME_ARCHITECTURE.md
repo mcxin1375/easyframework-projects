@@ -1,0 +1,54 @@
+# 游戏架构模板
+
+示例工程使用 EasyFramework 的 `FlowMachine` 编排游戏流程，使用 Controller 承载各业务模块的核心入口和模块内部流程。业务流程和 Controller 位于 `EasyFramework.Unity2022/Assets/Scripts/Game.Runtime`，公共管理器位于 `EasyFramework.Unity2022/Assets/Scripts/Game.Core`；`Game.Runtime` 引用 `Game.Core`，两者均配置为热更新程序集，不需要修改框架包。
+
+```text
+Startup → HybridCLR 入口 HotUpdate.Enter → G.InitializeAsync
+                                              ↓
+                                    G.GameFlow (FlowMachine)
+                                              ↓
+  GameLoginFlow → GameMainFlow → GamePlayingFlow
+        ↓               ↓                 ↓
+ LoginController   MainController   PlayingController
+```
+
+`HotUpdate.Enter` 调用 `G.InitializeAsync()`，由 `G.GameFlow` 进入登录流程。`G.GameFlow` 是全局持有的 `FlowMachine`，具体的流程状态直接继承框架的 `FlowState`，由 `FlowMachine` 创建、缓存并驱动。当前三个状态各自进入和退出对应的 Controller；一个阶段需要协调多个模块时，可以在状态的进入和退出回调中按依赖顺序编排多个 Controller。
+
+Controller 负责各自的业务和内部流程，例如 `MainController` 打开和关闭 `MainWindow`。场景、资源和其他窗口也应由实际负责它们的模块按需管理。
+
+## 状态切换
+
+状态切换入口为 `G.GameFlow.EnterAsync<T>()`，当前已完成进入的状态可通过 `G.GameFlow.CurrentState` 查询。状态首次进入时按类型创建，无需注册或反射扫描。状态切换和 Controller 入口均在 Unity 主线程调用。
+
+```csharp
+// 在登录业务确认成功后调用。
+await G.GameFlow.EnterAsync<GameMainFlow>();
+
+// 在主界面开始游戏后调用。
+await G.GameFlow.EnterAsync<GamePlayingFlow>();
+
+// 战斗结束后返回主界面。
+await G.GameFlow.EnterAsync<GameMainFlow>();
+```
+
+`FlowMachine` 先执行目标状态的预进入，再等待旧状态退出及新状态进入。旧状态开始退出后、目标状态进入完成前，`CurrentState` 为 `null`；重复进入同一状态也会执行退出和重新进入。进入尚未完成时发起新的进入会取消旧流程的令牌，但不会等待旧回调结束。Controller 的进入与退出接口不接受取消令牌，业务应顺序等待流程切换完成，避免同时操作同一个 Controller。
+
+`FlowMachine.EnterAsync` 会记录流程回调异常并结束，不将原异常重新抛给调用方。调用完成后可以通过 `CurrentState` 查询当前状态，但它不是操作结果码：例如重新进入同一状态时，预进入失败会保留原状态。当前模板不自动回滚已开始的 Controller；实际业务需要处理的清理和恢复由对应流程负责。
+
+`FlowMachine.Destroy()` 不会等待或调用当前状态的异步退出。需要结束流程时，应由业务先等待当前状态及其持有的模块完成清理，再销毁流程机。`G.GameFlow` 是固定实例，销毁后不能再次进入状态。
+
+## 加载进度
+
+示例通过 `G.LoadingManager` 访问 `LoadingManager` 单例，将实现 `ILoadingHandler` 的任务传给 `Add` 或 `EnterAsync`；后者等待窗口打开。任务通过 `IsLoading` 表示是否仍在加载，通过 `Progress` 提供 0 到 1 的进度，通过 `Weight` 提供大于 0 的整数权重。`Add` 和 `EnterAsync` 会拒绝空任务和非正权重；任务注册期间权重必须始终为正。相同任务不会重复计入进度。
+
+`LoadingManager` 使用 `Σ(任务进度 × 任务权重) / Σ任务权重` 计算总进度，读取时使用各任务当前的权重。已结束的任务按进度 1 计算，无任务时总进度为 1。例如权重分别为 1 和 3 的两个任务，进度分别为 0.5 和 0.25 时，总进度为 0.3125。
+
+`Add` 和 `EnterAsync` 会打开 `LoadingWindow`，窗口使用系统的 `IsLoading` 和总进度展示加载状态，所有任务结束后会将进度显示至 100% 并关闭。`Remove` 只将任务移出进度统计，不会取消实际任务；管理器在所有已注册任务结束后清空任务集合。
+
+## 当前示例边界
+
+- `LoginController` 进入时打开 `LoginWindow`，窗口的登录按钮切换至 `GameMainFlow`；当前示例没有接入实际登录服务。
+- `GameMainFlow` 通过 `G.LoadingManager` 显示加载窗口，再进入 `MainController`；主界面的开始按钮切换至 `GamePlayingFlow`。
+- `PlayingController` 进入时以 Additive 模式加载 `ScenePlaying`；当前退出回调只记录日志，尚未卸载该场景或实现战斗结束后的自动切换。
+- 场景和 UI 与流程状态不要求一一对应。扩展时可在 Controller 中调用 `F.SceneLoader`、`F.WindowManager` 等现有服务，并在退出时清理本模块持有的内容。
+- 新状态直接继承 `FlowState`，在回调中按业务需要编排 Controller、场景及其他操作。需要传递状态参数时，可调用 `G.GameFlow` 的强类型参数重载。
