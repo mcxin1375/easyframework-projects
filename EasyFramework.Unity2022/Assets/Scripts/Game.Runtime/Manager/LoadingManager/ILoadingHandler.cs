@@ -1,4 +1,4 @@
-namespace Game.Data
+namespace Game.Runtime
 {
     public interface ILoadingHandler
     {

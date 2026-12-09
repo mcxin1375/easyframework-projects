@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using EasyFramework;
-using Game.Data;
 using Game.Window;
 
 namespace Game.Runtime

@@ -1,6 +1,6 @@
 # 游戏架构模板
 
-示例工程使用 EasyFramework 的 `FlowMachine` 编排游戏流程，使用 Controller 承载各业务模块的核心入口和模块内部流程。`Game.Data` 程序集保存表数据，`Game.Window` 程序集保存窗口及其 Handler 契约，`Game.Runtime` 程序集保存流程、Controller 和 Manager。依赖从逻辑层指向界面层和数据层；三个程序集均配置为热更新程序集。当前 `ILoadingHandler` 虽使用 `Game.Data` 命名空间，但文件位于 `Game.Runtime` 程序集内；命名空间不决定程序集归属。Manager 各自负责独立功能，跨功能组合由业务层完成；程序集依赖、命名和扩展约定见 [示例项目开发规范](GAME_PROJECT_SPEC.md)。
+示例工程使用 EasyFramework 的 `FlowMachine` 编排游戏流程，使用 Controller 承载各业务模块的核心入口和模块内部流程。`Game.Data` 程序集保存表数据，`Game.Window` 程序集保存窗口及其 Handler 契约，`Game.Runtime` 程序集保存流程、Controller 和 Manager。依赖从逻辑层指向界面层和数据层；三个程序集均配置为热更新程序集。`ILoadingHandler` 是 `LoadingManager` 使用的加载任务契约，与其同属 `Game.Runtime` 命名空间和程序集。Manager 各自负责独立功能，跨功能组合由业务层完成；程序集依赖、命名和扩展约定见 [示例项目开发规范](GAME_PROJECT_SPEC.md)。
 
 ```text
 Startup → HybridCLR 入口 HotUpdate.Enter → G.InitializeAsync
@@ -41,7 +41,7 @@ await G.GameFlow.EnterAsync<GameMainFlow>();
 
 ## 加载进度
 
-示例通过 `G.LoadingManager` 访问 `Game.Runtime.LoadingManager` 单例，将实现 `Game.Data.ILoadingHandler` 的任务传给 `Add` 或 `EnterAsync`；后者等待窗口打开操作完成，但不返回窗口或打开结果。任务通过 `IsLoading` 表示是否仍在加载，通过 `Progress` 提供 0 到 1 的进度，通过 `Weight` 提供大于 0 的整数权重。`Add` 和 `EnterAsync` 会拒绝空任务和非正权重；任务注册期间权重必须始终为正。相同任务不会重复计入进度。
+示例通过 `G.LoadingManager` 访问 `Game.Runtime.LoadingManager` 单例，将实现 `Game.Runtime.ILoadingHandler` 的任务传给 `Add` 或 `EnterAsync`；后者等待窗口打开操作完成，但不返回窗口或打开结果。任务通过 `IsLoading` 表示是否仍在加载，通过 `Progress` 提供 0 到 1 的进度，通过 `Weight` 提供大于 0 的整数权重。`LoadingManager` 读取这些成员来判断加载状态和计算总进度。`Add` 和 `EnterAsync` 会拒绝空任务和非正权重；任务注册期间权重必须始终为正。相同任务不会重复计入进度。
 
 `LoadingManager` 使用 `Σ(任务进度 × 任务权重) / Σ任务权重` 计算总进度，读取时使用各任务当前的权重。已结束的任务按进度 1 计算，无任务时总进度为 1。例如权重分别为 1 和 3 的两个任务，进度分别为 0.5 和 0.25 时，总进度为 0.3125。
 

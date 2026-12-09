@@ -1,7 +1,6 @@
 using System;
 using System.Linq;
 using System.Reflection;
-using Game.Data;
 using Game.Runtime;
 using Game.Window;
 using NUnit.Framework;
@@ -54,7 +53,8 @@ namespace Game.Tests
         [Test]
         public void AssembliesAndPrefab_ResolveAfterMigration()
         {
-            Assert.That(typeof(ILoadingHandler).Assembly.GetName().Name, Is.EqualTo("Game.Data"));
+            Assert.That(typeof(ILoadingHandler).Assembly.GetName().Name, Is.EqualTo("Game.Runtime"));
+            Assert.That(typeof(ILoadingHandler).Namespace, Is.EqualTo("Game.Runtime"));
             Assert.That(typeof(LoadingWindow).Assembly.GetName().Name, Is.EqualTo("Game.Window"));
             Assert.That(typeof(LoadingManager).Assembly.GetName().Name, Is.EqualTo("Game.Runtime"));
             Assert.That(typeof(LoginWindow).Assembly.GetReferencedAssemblies().Select(a => a.Name), Does.Not.Contain("Game.Runtime"));

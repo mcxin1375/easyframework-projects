@@ -1,5 +1,4 @@
 using EasyFramework;
-using Game.Data;
 using Game.Window;
 
 namespace Game.Runtime
