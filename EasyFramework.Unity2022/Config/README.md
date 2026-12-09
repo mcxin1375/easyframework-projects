@@ -2,6 +2,8 @@
 
 Excel 源文件位于 `Config/Excels`。示例工程使用的导表配置为 `EasyFramework.Tools/EasyFramework.Excel/EasyFramework.Excel.Config.json`，Unity 的 `Project Settings > EasyFramework Tools > ExcelImporter` 和命令行导表读取同一份文件。
 
+本文件中的路径以 `EasyFramework.Unity2022` 工程根目录为基准。这里的 `EasyFramework.Tools/` 是工程内的工具安装和配置目录，与仓库根目录下的[工具源码目录](../../EasyFramework.Tools/README.md)不同。示例配置随工程保存；如果配置文件缺失，安装工具时补充的是工具默认配置，需要按示例的输入和输出目录重新设置。
+
 运行 `Config/ExportExcel.bat`，或在 Unity 中执行 `EasyFramework/Tools/ExcelImporter - Execute`。批处理从自身所在目录定位项目内的 `EasyFramework.Tools/EasyFramework.Excel`，不依赖启动时的工作目录。需要 Windows x64 和 .NET 10 Runtime。生成的代码写入 `Assets/Scripts/Game.Data/Excel`，命名空间为 `Game.Data`；当前配置为 JSON，更新后的工具将数据写入 `Assets/Res_DLC/Data/Excel/ConfigData.json`。二进制格式使用 Unity 可识别的 `.bytes` 后缀。
 
 批处理和 Unity 导入器都会先导出到临时目录，再复制生成文件，保留输出目录内的 `.meta` 和其他文件。旧的不同名输出文件不会自动删除。旧版 JSON 输出的 `ConfigData.bytes` 与新输出的 `ConfigData.json` 不应同时作为同名资源使用；确认没有依赖旧文件及其 GUID 后再移除旧文件与 `.meta`，需要保留 GUID 时在 Unity 中迁移资源。JSON 中的三个目录可使用相对路径或绝对路径；相对路径以配置文件所在目录为基准。

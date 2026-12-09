@@ -1,6 +1,6 @@
 # 游戏架构模板
 
-示例工程使用 EasyFramework 的 `FlowMachine` 编排游戏流程，使用 Controller 承载各业务模块的核心入口和模块内部流程。`Game.Data` 保存数据和数据契约，`Game.Window` 保存窗口及其 Handler 契约，`Game.Runtime` 保存流程、Controller 和 Manager。依赖从逻辑层指向界面层和数据层；三个程序集均配置为热更新程序集。Manager 各自负责独立功能，跨功能组合由业务层完成；程序集依赖、命名和扩展约定见 [示例项目开发规范](GAME_PROJECT_SPEC.md)。
+示例工程使用 EasyFramework 的 `FlowMachine` 编排游戏流程，使用 Controller 承载各业务模块的核心入口和模块内部流程。`Game.Data` 程序集保存表数据，`Game.Window` 程序集保存窗口及其 Handler 契约，`Game.Runtime` 程序集保存流程、Controller 和 Manager。依赖从逻辑层指向界面层和数据层；三个程序集均配置为热更新程序集。当前 `ILoadingHandler` 虽使用 `Game.Data` 命名空间，但文件位于 `Game.Runtime` 程序集内；命名空间不决定程序集归属。Manager 各自负责独立功能，跨功能组合由业务层完成；程序集依赖、命名和扩展约定见 [示例项目开发规范](GAME_PROJECT_SPEC.md)。
 
 ```text
 Startup → HybridCLR 入口 HotUpdate.Enter → G.InitializeAsync
@@ -14,7 +14,7 @@ Startup → HybridCLR 入口 HotUpdate.Enter → G.InitializeAsync
  LoginController   MainController   PlayingController
 ```
 
-`HotUpdate.Enter` 调用 `G.InitializeAsync()`：先通过 `F.ResLoader` 加载 `ConfigData`，使用生成的 `TableLoader.LoadFromText` 解析并保存到 `G.TableLoader`，再由 `G.GameFlow` 进入登录流程。导表配置、资源构建和表数据读取方式见 [配置表导出与运行时加载](../../Config/README.md)。`G.GameFlow` 是全局持有的 `FlowMachine`，具体的流程状态直接继承框架的 `FlowState`，由 `FlowMachine` 创建、缓存并驱动。当前三个状态各自进入和退出对应的 Controller；一个阶段需要协调多个模块时，可以在状态的进入和退出回调中按依赖顺序编排多个 Controller。
+`Main.Startup` 先打开 `AwakeWindow` 并等待一帧，再等待 `F.InitializeAsync()`，通过 `FHybridCLR.Manager.EnterAsync()` 进入热更新入口；入口完成后还会等待 Logo 播放结束并关闭首屏。`HotUpdate.Enter` 调用 `G.InitializeAsync()`：先通过 `F.ResLoader` 加载 `ConfigData`，使用生成的 `TableLoader.LoadFromText` 解析并保存到 `G.TableLoader`，再由 `G.GameFlow` 进入登录流程。导表配置、资源构建和表数据读取方式见 [配置表导出与运行时加载](../../Config/README.md)。`G.GameFlow` 是全局持有的 `FlowMachine`，具体的流程状态直接继承框架的 `FlowState`，由 `FlowMachine` 创建、缓存并驱动。当前三个状态各自进入和退出对应的 Controller；一个阶段需要协调多个模块时，可以在状态的进入和退出回调中按依赖顺序编排多个 Controller。
 
 Controller 负责各自的业务和内部流程，例如 `MainController` 打开和关闭 `MainWindow`，并实现 `IMainWindowHandler`。窗口只通过传入的 Handler 通知 Controller；状态切换由 Controller 执行。场景、资源和其他窗口也应由实际负责它们的模块按需管理。
 
