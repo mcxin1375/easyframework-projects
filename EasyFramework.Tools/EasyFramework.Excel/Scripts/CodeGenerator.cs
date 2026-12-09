@@ -42,7 +42,7 @@ __ASSIGNMENTS__
     }
 }
 """.Replace("__NS__", ns).Replace("__MANAGERS__", managers).Replace("__DECLARATIONS__", declarations).Replace("__PARAMETERS__", parameters).Replace("__ASSIGNMENTS__", assignments).Replace("__JSON__", json).Replace("__COUNT__", model.Tables.Count.ToString());
-        File.WriteAllText(Path.Combine(directory, "TableLoader.g.cs"), loader);
+        File.WriteAllText(Path.Combine(directory, "Table.Loader.g.cs"), loader);
     }
     private static string CsType(string type) => type.StartsWith("enum=", StringComparison.OrdinalIgnoreCase) ? type[5..] : type;
 }

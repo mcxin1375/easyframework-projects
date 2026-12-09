@@ -48,8 +48,6 @@ internal static class ExcelExporterApp
                 catch (Exception ex) when (ex is not ExportException) { Console.Error.WriteLine($"WARN: skipped '{file}': {ex.Message}"); }
             }
             model.Validate();
-            OutputWriter.ClearDirectory(codeDirectory);
-            OutputWriter.ClearDirectory(dataDirectory);
             CodeGenerator.Write(codeDirectory, model);
             DataGenerator.Write(dataDirectory, model, settings.OutputDataType.Equals("binary", StringComparison.OrdinalIgnoreCase));
             Console.WriteLine($"Exported {model.Tables.Count} tables and {model.Enums.Count} enums.");

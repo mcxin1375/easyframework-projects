@@ -1,9 +1,10 @@
 {
     "name": "Game.Runtime",
-    "rootNamespace": "",
+    "rootNamespace": "Game.Runtime",
     "references": [
         "GUID:73325a7e2bce08341b61ab53f0f987ac",
-        "GUID:7d682f692d068214190d4ad66e2111e5"
+        "GUID:7d682f692d068214190d4ad66e2111e5",
+        "GUID:ed39a58377e148e2b5127edf9bd2c64b"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

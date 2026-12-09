@@ -6,7 +6,7 @@ internal sealed class Settings
     public string Namespace { get; init; } = "Game";
     public string ClassPrefix { get; init; } = "";
     public string ClassSuffix { get; init; } = "";
-    public string OutputDataFileName { get; init; } = "ConfigData.bytes";
+    public string OutputDataFileName { get; init; } = "ConfigData";
     public string OutputDataType { get; init; } = "json";
     public int RowDesc { get; init; }
     public int RowKey { get; init; }

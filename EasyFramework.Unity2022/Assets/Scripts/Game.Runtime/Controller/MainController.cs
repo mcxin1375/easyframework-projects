@@ -1,5 +1,6 @@
 using EasyFramework;
-using Game.Core;
+using Game.Data;
+using Game.Window;
 
 namespace Game.Runtime
 {
@@ -23,15 +24,17 @@ namespace Game.Runtime
         }
     }
 
-    public class MainController : Controller<MainController>
+    public class MainController : Controller<MainController>, IMainWindowHandler
     {
         public readonly MainControllerLoading MainControllerLoading = new();
         
         protected override async ETask OnEnterAsync()
         {
-            await F.WindowManager.OpenAsync<MainWindow>();
+            await F.WindowManager.OpenAsync<MainWindow, IMainWindowHandler>(this);
         }
 
         protected override void OnExit() => F.WindowManager.Close<MainWindow>();
+
+        void IMainWindowHandler.OnStartGame() => G.GameFlow.EnterAsync<GamePlayingFlow>().Forget();
     }
 }

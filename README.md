@@ -5,7 +5,7 @@ EasyFramework 是面向 Unity 项目的模块化 C# 框架，通过统一入口�
 
 框架包、安装方式和核心模块介绍见 [EasyFramework for Unity](https://github.com/mcxin1375/easyframework-unity)。本仓库还包含 Unity 示例工程与配套的 [EasyFramework.Tools](EasyFramework.Tools/) 工具项目。
 
-Unity 示例工程的游戏状态、业务 Controller 和扩展方式见 [游戏架构模板](EasyFramework.Unity2022/Assets/Scripts/GAME_ARCHITECTURE.md)；通用管理器的职责与依赖约定见 [Game.Core 开发规范](EasyFramework.Unity2022/Assets/Scripts/GAME_CORE_SPEC.md)。
+Unity 示例工程的游戏状态、业务 Controller 和扩展方式见 [游戏架构模板](EasyFramework.Unity2022/Assets/Scripts/GAME_ARCHITECTURE.md)；程序集划分、窗口与管理器的依赖约定见 [示例项目开发规范](EasyFramework.Unity2022/Assets/Scripts/GAME_PROJECT_SPEC.md)。
 
 ## 配套工具
 
@@ -31,6 +31,8 @@ EasyFramework.Excel.exe
 EasyFramework.Excel.exe --config <配置文件路径>
 ```
 
-未指定 `--config` 时读取可执行文件旁的默认配置。JSON 中的相对路径以该配置文件所在目录为基准，导出会清空配置的代码和数据输出目录。具体配置字段及 Unity 导入方式见 [ExcelImporter](EasyFramework.Unity2022/Packages/easyframework-unity/Documentation/Editor/ExcelImporter.md)。
+未指定 `--config` 时读取可执行文件旁的默认配置。JSON 中的相对路径以该配置文件所在目录为基准，导出只覆盖本次生成的文件，保留输出目录中的其他文件和 `.meta`。具体配置字段及 Unity 导入方式见 [ExcelImporter](EasyFramework.Unity2022/Packages/easyframework-unity/Documentation/Editor/ExcelImporter.md)。
+
+Unity 示例工程中的配置表及批处理导出方式见 [示例工程配置表](EasyFramework.Unity2022/Config/README.md)；批处理和 Unity 导入器共用示例工程的导表配置，并先在临时目录生成文件。
 
 SSH 工具使用 JSON 配置 FTP/SFTP 连接及上传目录、单文件映射；工具目录中的 `EasyFramework.SSH.Config.example.json` 提供带中文注释的示例，通过文件大小和修改时间跳过未变化的文件。Unity 中可在 `Project Settings > EasyFramework Tools > SSHUploader` 编辑并启动，默认使用独立命令行窗口，也可同步执行并显示 Unity 进度弹窗；CIBuilder 可分别配置两种调用，详见 [SSHUploader](EasyFramework.Unity2022/Packages/easyframework-unity/Documentation/Editor/SSHUploader.md)。

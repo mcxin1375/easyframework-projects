@@ -1,0 +1,16 @@
+{
+    "name": "Game.Architecture.Tests",
+    "references": [
+        "EasyFramework",
+        "Game.Data",
+        "Game.Window",
+        "Game.Runtime",
+        "UnityEngine.UI"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ]
+}

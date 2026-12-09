@@ -1,0 +1,12 @@
+{
+    "name": "Game.Window.PlayModeTests",
+    "references": [
+        "EasyFramework",
+        "Game.Window",
+        "Game.Runtime",
+        "UnityEngine.UI"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ]
+}
