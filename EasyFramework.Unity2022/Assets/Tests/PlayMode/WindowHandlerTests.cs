@@ -34,6 +34,33 @@ namespace Game.Tests
         }
 
         [UnityTest]
+        public IEnumerator MainWindow_AsyncOpenInitializesPrefabAndInjectedHandler()
+        {
+            var initialization = F.InitializeAsync();
+            var deadline = Time.realtimeSinceStartup + 10;
+            while (!initialization.GetAwaiter().IsCompleted && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.That(initialization.GetAwaiter().IsCompleted, Is.True);
+            initialization.GetAwaiter().GetResult();
+
+            var handler = new MainHandler();
+            var loading = F.WindowManager.OpenAsync<MainWindow, IMainWindowHandler>(handler);
+            deadline = Time.realtimeSinceStartup + 10;
+            while (!loading.GetAwaiter().IsCompleted && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.That(loading.GetAwaiter().IsCompleted, Is.True);
+            var window = loading.GetAwaiter().GetResult();
+            Assert.That(window, Is.Not.Null);
+            var obj = window.WindowObject;
+            Assert.That(obj.activeSelf, Is.True);
+            Assert.That(window.IsOpen, Is.True);
+            Assert.That(F.WindowManager.IsOpen<MainWindow>(), Is.True);
+            Assert.That(window.UI.SR_List.Grid, Is.Not.Null);
+
+            var button = obj.GetComponentsInChildren<Button>(true).Single(b => b.name == "BtnPlaying");
+            button.onClick.Invoke();
+            Assert.That(handler.Clicks, Is.EqualTo(1));
+        }
+
+        [UnityTest]
         public IEnumerator PrefabButtons_NotifyInjectedHandlers()
         {
             var loginHandler = new LoginHandler();

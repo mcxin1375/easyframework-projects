@@ -10,7 +10,7 @@ namespace Game.Runtime
         public int Weight { get; private set; } = 100;
 
         
-        protected override ETask OnPreEnterAsync()
+        public ETask StartAsync()
         {
             IsLoading = true;
             return G.LoadingManager.EnterAsync(this);
@@ -29,10 +29,11 @@ namespace Game.Runtime
         
         protected override async ETask OnEnterAsync()
         {
+            await MainControllerLoading.StartAsync();
             await F.WindowManager.OpenAsync<MainWindow, IMainWindowHandler>(this);
         }
 
-        protected override void OnExit() => F.WindowManager.Close<MainWindow>();
+        protected override ETask OnExitAsync() { F.WindowManager.Close<MainWindow>(); return ETask.CompletedTask; }
 
         void IMainWindowHandler.OnStartGame() => G.GameFlow.EnterAsync<GamePlayingFlow>().Forget();
     }

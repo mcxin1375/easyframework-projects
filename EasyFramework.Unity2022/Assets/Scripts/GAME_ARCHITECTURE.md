@@ -50,7 +50,7 @@ await G.GameFlow.EnterAsync<GameMainFlow>();
 ## 当前示例边界
 
 - `LoginController` 进入时打开 `LoginWindow` 并传入 `ILoginWindowHandler`；登录按钮通过 Handler 通知 Controller 切换至 `GameMainFlow`。当前示例没有接入实际登录服务。
-- `GameMainFlow` 通过 `G.LoadingManager` 显示加载窗口，再进入 `MainController`；主界面的开始按钮通过 `IMainWindowHandler` 通知 Controller 切换至 `GamePlayingFlow`。
+- `GameMainFlow` 通过 `G.LoadingManager` 显示加载窗口，再进入 `MainController`；Controller 的进入回调先启动 `MainControllerLoading`，再打开主窗口。主界面的开始按钮通过 `IMainWindowHandler` 通知 Controller 切换至 `GamePlayingFlow`。
 - `PlayingController` 进入时以 Additive 模式加载 `ScenePlaying`；当前退出回调只记录日志，尚未卸载该场景或实现战斗结束后的自动切换。
 - 场景和 UI 与流程状态不要求一一对应。扩展时可在 Controller 中调用 `F.SceneLoader`、`F.WindowManager` 等现有服务，并在退出时清理本模块持有的内容。
 - 新状态直接继承 `FlowState`，在回调中按业务需要编排 Controller、场景及其他操作。需要传递状态参数时，可调用 `G.GameFlow` 的强类型参数重载。
