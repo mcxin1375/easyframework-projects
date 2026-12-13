@@ -15,14 +15,14 @@ namespace Game.Runtime
             await G.LoadingManager.EnterAsync(this);
             await ETask.NextFrame(token);
             
-            await MainController.Instance.EnterAsync();
+            await F.SceneManager.EnterAsync<MainScene>();
             
             IsLoading = false;
         }
 
         protected override ETask OnExitAsync(CancellationToken token)
         {
-            return MainController.Instance.ExitAsync();
+            return F.SceneManager.ExitAsync<MainScene>();
         }
     }
 }

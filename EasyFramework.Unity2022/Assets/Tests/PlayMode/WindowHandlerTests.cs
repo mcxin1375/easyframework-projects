@@ -6,6 +6,7 @@ using Game.Window;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnitySceneManager = UnityEngine.SceneManagement.SceneManager;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 
@@ -24,8 +25,8 @@ namespace Game.Tests
                 var deadline = Time.realtimeSinceStartup + 10;
                 while (!reset.GetAwaiter().IsCompleted && Time.realtimeSinceStartup < deadline) yield return null;
 
-                var scene = SceneManager.GetSceneByName("ScenePlaying");
-                if (scene.isLoaded) yield return SceneManager.UnloadSceneAsync(scene);
+                var scene = UnitySceneManager.GetSceneByName("ScenePlaying");
+                if (scene.isLoaded) yield return UnitySceneManager.UnloadSceneAsync(scene);
                 _flowStarted = false;
             }
             F.WindowManager.Destroy<LoginWindow>();
@@ -100,7 +101,7 @@ namespace Game.Tests
         }
 
         [UnityTest]
-        public IEnumerator ControllerHandlers_AdvanceTheGameFlow()
+        public IEnumerator SceneHandlers_AdvanceTheGameFlow()
         {
             _flowStarted = true;
             var enter = G.GameFlow.EnterAsync<GameLoginFlow>();
@@ -121,7 +122,7 @@ namespace Game.Tests
             deadline = Time.realtimeSinceStartup + 10;
             while (G.GameFlow.CurrentState is not GamePlayingFlow && Time.realtimeSinceStartup < deadline) yield return null;
             Assert.That(G.GameFlow.CurrentState, Is.InstanceOf<GamePlayingFlow>());
-            Assert.That(SceneManager.GetSceneByName("ScenePlaying").isLoaded, Is.True);
+            Assert.That(UnitySceneManager.GetSceneByName("ScenePlaying").isLoaded, Is.True);
         }
 
         private sealed class LoginHandler : ILoginWindowHandler

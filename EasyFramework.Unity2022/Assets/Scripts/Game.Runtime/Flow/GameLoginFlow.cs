@@ -7,12 +7,12 @@ namespace Game.Runtime
     {
         protected override async ETask OnEnterAsync(CancellationToken token)
         {
-            await LoginController.Instance.EnterAsync();
+            await F.SceneManager.EnterAsync<LoginScene>();
         }
 
         protected override ETask OnExitAsync(CancellationToken token)
         {
-            return LoginController.Instance.ExitAsync();
+            return F.SceneManager.ExitAsync<LoginScene>();
         }
     }
 }

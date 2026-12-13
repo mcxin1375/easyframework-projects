@@ -3,7 +3,7 @@ using Game.Window;
 
 namespace Game.Runtime
 {
-    public class MainControllerLoading : ControllerComponent, ILoadingHandler
+    public class MainSceneLoading : SceneComponent, ILoadingHandler
     {
         public bool IsLoading { get; private set; }
         public float Progress { get; private set; }
@@ -23,13 +23,13 @@ namespace Game.Runtime
         }
     }
 
-    public class MainController : Controller<MainController>, IMainWindowHandler
+    public class MainScene : Scene<MainScene>, IMainWindowHandler
     {
-        public readonly MainControllerLoading MainControllerLoading = new();
+        public readonly MainSceneLoading MainSceneLoading = new();
         
         protected override async ETask OnEnterAsync()
         {
-            await MainControllerLoading.StartAsync();
+            await MainSceneLoading.StartAsync();
             await F.WindowManager.OpenAsync<MainWindow, IMainWindowHandler>(this);
         }
 

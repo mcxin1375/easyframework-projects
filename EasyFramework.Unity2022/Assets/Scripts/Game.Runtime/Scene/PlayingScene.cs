@@ -3,14 +3,14 @@ using UnityEngine.SceneManagement;
 
 namespace Game.Runtime
 {
-    public class PlayingController : Controller<PlayingController>
+    public class PlayingScene : Scene<PlayingScene>
     {
         protected override async ETask OnEnterAsync()
         {
-            FDebug.Log("PlayingController - Enter");
+            FDebug.Log("PlayingScene - Enter");
             await F.SceneLoader.LoadSceneAsync("ScenePlaying", LoadSceneMode.Additive);
         }
 
-        protected override ETask OnExitAsync() { FDebug.Log("PlayingController - Exit"); return ETask.CompletedTask; }
+        protected override ETask OnExitAsync() { FDebug.Log("PlayingScene - Exit"); return ETask.CompletedTask; }
     }
 }

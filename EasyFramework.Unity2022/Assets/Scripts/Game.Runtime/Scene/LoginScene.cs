@@ -3,18 +3,18 @@ using Game.Window;
 
 namespace Game.Runtime
 {
-    public class LoginController : Controller<LoginController>, ILoginWindowHandler
+    public class LoginScene : Scene<LoginScene>, ILoginWindowHandler
     {
         protected override async ETask OnEnterAsync()
         {
-            FDebug.Log("LoginController - OnEnter");
-            FDebug.Log("LoginController - OnEnterAsync");
+            FDebug.Log("LoginScene - OnEnter");
+            FDebug.Log("LoginScene - OnEnterAsync");
             await F.WindowManager.OpenAsync<LoginWindow, ILoginWindowHandler>(this);
         }
 
         protected override ETask OnExitAsync()
         {
-            FDebug.Log("LoginController - OnExit");
+            FDebug.Log("LoginScene - OnExit");
             
             F.WindowManager.Close<LoginWindow>();
             return ETask.CompletedTask;

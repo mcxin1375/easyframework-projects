@@ -12,8 +12,8 @@ Assets/Scripts/
 │   ├── LoadingWindow/
 │   ├── LoginWindow/
 │   └── MainWindow/
-└── Game.Runtime/              # 流程、Controller、Manager 和游戏行为
-    ├── Controller/
+└── Game.Runtime/              # 流程、Scene、Manager 和游戏行为
+    ├── Scene/
     ├── Flow/
     └── Manager/
         └── LoadingManager/    # LoadingManager 和 ILoadingHandler
@@ -29,9 +29,9 @@ Assets/Scripts/
 
 ## 界面与逻辑
 
-窗口及其展示组件、交互契约放在 `Game.Window`。窗口不访问 `G`、`GameFlow`、Controller 或其他逻辑层类型，也不自行决定业务流程跳转。
+窗口及其展示组件、交互契约放在 `Game.Window`。窗口不访问 `G`、`GameFlow`、Scene 或其他逻辑层类型，也不自行决定业务流程跳转。
 
-窗口需要业务状态或操作时，在界面层定义该窗口所需的 `IXxxWindowHandler`，通过 `ITParams<IXxxWindowHandler>` 接收。逻辑层的 Controller 或 Manager 实现接口，并在打开窗口时传入自身；窗口只调用 Handler，不关心具体实现。例如：
+窗口需要业务状态或操作时，在界面层定义该窗口所需的 `IXxxWindowHandler`，通过 `ITParams<IXxxWindowHandler>` 接收。逻辑层的 Scene 或 Manager 实现接口，并在打开窗口时传入自身；窗口只调用 Handler，不关心具体实现。例如：
 
 ```csharp
 // Game.Window
@@ -42,19 +42,19 @@ public interface ILoginWindowHandler
 
 // LoginWindow 的按钮回调中：T1.OnLogin();
 
-// Game.Runtime：LoginController 实现 ILoginWindowHandler。
+// Game.Runtime：LoginScene 实现 ILoginWindowHandler。
 await F.WindowManager.OpenAsync<LoginWindow, ILoginWindowHandler>(this);
 ```
 
-当前 `LoginController` 处理登录按钮并切换到主界面流程，`MainController` 处理开始按钮并切换到游戏流程；`LoadingManager` 通过 `ILoadingWindowHandler` 向加载窗口提供状态和进度。窗口预制体仍按工程的资源加载规则放在 `Assets/Res_DLC/Windows/`。
+当前 `LoginScene` 处理登录按钮并切换到主界面流程，`MainScene` 处理开始按钮并切换到游戏流程；`LoadingManager` 通过 `ILoadingWindowHandler` 向加载窗口提供状态和进度。窗口预制体仍按工程的资源加载规则放在 `Assets/Res_DLC/Windows/`。
 
 ## Manager 的职责与依赖
 
 1. 一个 Manager 负责一项明确的通用功能，拥有该功能的状态和操作，只暴露实际需要的接口。
 2. Manager 之间不直接引用、调用、持有或创建彼此，也不依赖彼此的初始化、执行或销毁顺序；不要通过全局事件让一个 Manager 隐式驱动另一个 Manager。
 3. Manager 可以使用自身功能所需的 EasyFramework、Unity、数据和窗口类型。例如 `LoadingManager` 通过窗口服务打开 `LoadingWindow`，并实现该窗口所需的 Handler。
-4. Manager 不依赖 `G`、Flow 或 Controller，也不决定业务流程跳转。需要业务提供状态或操作时，可以定义属于该功能的接口，由业务侧实现并传入。
-5. 不同功能需要交换数据或安排调用顺序时，由 Flow、Controller 等业务代码组合。不要为假设的变化预先增加接口或抽象。
+4. Manager 不依赖 `G`、Flow 或 Scene，也不决定业务流程跳转。需要业务提供状态或操作时，可以定义属于该功能的接口，由业务侧实现并传入。
+5. 不同功能需要交换数据或安排调用顺序时，由 Flow、Scene 等业务代码组合。不要为假设的变化预先增加接口或抽象。
 
 按功能在 `Game.Runtime/Manager/<功能名>/` 中放置 Manager 及其专有类型。需要单例与框架逐帧回调的 Manager 可以继承 `BaseManager<T>`：实例创建时注册到 `F.Behaviour`，可按需重写 `OnUpdate` 和 `OnLateUpdate`。不需要逐帧回调的功能不必为了统一形式引入该基类。现有 `G` 暴露 `LoadingManager.Instance`，业务也可以直接访问该实例；不要在一个 Manager 中通过 `G` 或其他全局入口调用另一个 Manager。
 
@@ -68,9 +68,11 @@ await F.WindowManager.OpenAsync<LoginWindow, ILoginWindowHandler>(this);
 
 ## 命令行验证
 
-示例项目的 `Game.Tests.GameArchitectureTests` 使用假 Handler 检查按钮转发，并检查程序集归属、预制体脚本和默认热更新加载顺序。`Game.Tests.WindowHandlerTests` 在 PlayMode 中使用窗口预制体和假 Handler 验证交互与加载状态，并检查实际 Controller 驱动的登录、主界面和游戏流程。PlayMode 测试使用工程当前的 Editor 资源加载模式和 `ScenePlaying`。
+示例项目的 `Game.Tests.GameArchitectureTests` 使用假 Handler 检查按钮转发，并检查程序集归属、预制体脚本和默认热更新加载顺序。`Game.Tests.WindowHandlerTests` 在 PlayMode 中使用窗口预制体和假 Handler 验证交互与加载状态，并检查实际 Scene 驱动的登录、主界面和游戏流程。PlayMode 测试使用工程当前的 Editor 资源加载模式和 `ScenePlaying`。
 
-2026-12-09 使用 Unity 2022.3.62f3 在当前工程通过命令行运行以下测试：EditMode 的 `GameArchitectureTests` 共 4 项，全部通过，包含 `ILoadingHandler` 的程序集与命名空间归属检查；PlayMode 的 `WindowHandlerTests` 共 3 项，全部通过。结果和日志保存在本机工程 `Logs/COO29-editmode.xml`、`Logs/COO29-editmode.log`、`Logs/COO29-playmode.xml` 和 `Logs/COO29-playmode.log`，不会随仓库提交。上述结果不代表 Player 构建或目标设备已验证。
+2026-12-09 使用 Unity 2022.3.62f3 在当时的代码版本通过命令行运行以下测试：EditMode 的 `GameArchitectureTests` 共 4 项，全部通过，包含 `ILoadingHandler` 的程序集与命名空间归属检查；PlayMode 的 `WindowHandlerTests` 共 3 项，全部通过。结果和日志保存在本机工程 `Logs/COO29-editmode.xml`、`Logs/COO29-editmode.log`、`Logs/COO29-playmode.xml` 和 `Logs/COO29-playmode.log`，不会随仓库提交。上述历史结果不代表当前代码、Player 构建或目标设备已验证。
+
+2026-12-11 的 Scene 迁移使用相同版本及当前工程的命令行模式验证：PlayMode 的 Scene 管理器和窗口流程共 31/31 通过，EditMode 的调试面板和示例架构共 5/5 通过。结果位于本机 `Logs/YF48-final-playmode.xml` 和 `Logs/YF48-final-editmode.xml`。迁移期间较早版本的全量 PlayMode 为 122/123，通过图形设备运行后剩余初始化日志预期失败；全量 EditMode 为 326 通过、16 失败、27 未判定，失败集中在构建发布测试，未判定项避免覆盖工程已有工具。完整日志分别为 `Logs/YF48-playmode-graphics.log` 和 `Logs/YF48-editmode.log`。这些结果不代表 Player 构建或目标设备已验证。
 
 使用与工程版本匹配的 Unity Editor，通过命令行分别运行：
 
