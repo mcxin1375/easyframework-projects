@@ -18,6 +18,12 @@ internal sealed class FtpStore : IRemoteStore
         return new RemoteFile(_client.GetFileSize(path), _client.GetModifiedTime(path));
     }
 
+    public IReadOnlyList<RemoteEntry> List(string path) => _client.GetListing(path, FtpListOption.Recursive)
+        .Where(item => item.Type is FtpObjectType.File or FtpObjectType.Directory)
+        .Select(item => new RemoteEntry(item.FullName, item.Type == FtpObjectType.Directory)).ToArray();
+    public void DeleteFile(string path) => _client.DeleteFile(path);
+    public void DeleteDirectory(string path) => _client.DeleteDirectory(path);
+
     public void Upload(string localPath, string remotePath, DateTime lastWriteTimeUtc, Action<long> progress)
     {
         var separator = remotePath.LastIndexOf('/');

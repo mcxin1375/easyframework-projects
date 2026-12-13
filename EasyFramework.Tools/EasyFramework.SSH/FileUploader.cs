@@ -4,12 +4,17 @@ internal interface IRemoteStore : IDisposable
 {
     void Connect();
     RemoteFile? GetFile(string path);
+    IReadOnlyList<RemoteEntry> List(string path);
+    void DeleteFile(string path);
+    void DeleteDirectory(string path);
     void Upload(string localPath, string remotePath, DateTime lastWriteTimeUtc, Action<long> progress);
 }
 
+internal readonly record struct RemoteEntry(string Path, bool IsDirectory);
+
 internal static class FileUploader
 {
-    public static (int Uploaded, int Skipped) Upload(IReadOnlyList<UploadFile> files, IRemoteStore remote, bool? interactive = null, Action<int, int, int>? progress = null)
+    public static (int Uploaded, int Skipped) Upload(IReadOnlyList<UploadFile> files, IRemoteStore remote, SyncMode mode = SyncMode.AddAndOverwrite, IReadOnlyList<DirectoryMapping>? directories = null, bool? interactive = null, Action<int, int, int>? progress = null)
     {
         var uploaded = 0;
         var skipped = 0;
@@ -42,6 +47,12 @@ internal static class FileUploader
                 {
                     var local = new FileInfo(file.LocalPath);
                     var existing = remote.GetFile(file.RemotePath);
+                    if (mode == SyncMode.AddOnly && existing is not null)
+                    {
+                        skipped++;
+                        UpdateProgress(i + 1, 0);
+                        continue;
+                    }
                     if (existing is { } info && info.Length == local.Length &&
                         info.LastWriteTimeUtc.Ticks / TimeSpan.TicksPerSecond == local.LastWriteTimeUtc.Ticks / TimeSpan.TicksPerSecond)
                     {
@@ -78,6 +89,7 @@ internal static class FileUploader
                     throw new IOException($"文件处理失败：{file.LocalPath} -> {file.RemotePath}。{ex.Message}", ex);
                 }
             }
+            if (mode == SyncMode.MirrorLocal) Mirror(files, directories ?? Array.Empty<DirectoryMapping>(), remote);
             return (uploaded, skipped);
         }
         finally
@@ -86,4 +98,20 @@ internal static class FileUploader
             Console.WriteLine();
         }
     }
+
+    private static void Mirror(IReadOnlyList<UploadFile> files, IReadOnlyList<DirectoryMapping> directories, IRemoteStore remote)
+    {
+        var localFiles = files.Select(file => file.RemotePath).ToHashSet(StringComparer.Ordinal);
+        foreach (var mapping in directories)
+        {
+            var localDirectories = Directory.EnumerateDirectories(mapping.LocalPath, "*", SearchOption.AllDirectories)
+                .Select(path => CombineRemote(mapping.RemotePath, Path.GetRelativePath(mapping.LocalPath, path).Replace('\\', '/')))
+                .Append(mapping.RemotePath).ToHashSet(StringComparer.Ordinal);
+            var entries = remote.List(mapping.RemotePath);
+            foreach (var entry in entries.Where(entry => !entry.IsDirectory && !localFiles.Contains(entry.Path))) remote.DeleteFile(entry.Path);
+            foreach (var entry in entries.Where(entry => entry.IsDirectory && !localDirectories.Contains(entry.Path)).OrderByDescending(entry => entry.Path.Length)) remote.DeleteDirectory(entry.Path);
+        }
+    }
+
+    private static string CombineRemote(string directory, string relative) => directory.TrimEnd('/') + "/" + relative;
 }

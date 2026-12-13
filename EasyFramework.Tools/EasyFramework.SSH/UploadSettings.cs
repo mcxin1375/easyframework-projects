@@ -1,5 +1,6 @@
 internal sealed class UploadSettings
 {
+    public SyncMode SyncMode { get; init; } = SyncMode.AddAndOverwrite;
     public string Protocol { get; init; } = "SFTP";
     public string Host { get; init; } = "";
     public int Port { get; init; }
@@ -41,6 +42,15 @@ internal sealed class UploadSettings
         return result;
     }
 
+    public List<DirectoryMapping> ResolveDirectories(string configDirectory) => Directories.Select(mapping =>
+    {
+        ValidateMapping(mapping);
+        var local = Path.GetFullPath(mapping.LocalPath, configDirectory);
+        if (!Directory.Exists(local)) throw new DirectoryNotFoundException($"Local directory does not exist: {local}");
+        var remote = mapping.RemotePath.TrimEnd('/');
+        return new DirectoryMapping(local, remote.Length == 0 ? "/" : remote);
+    }).ToList();
+
     private static void ValidateMapping(PathMapping mapping)
     {
         if (mapping == null || string.IsNullOrWhiteSpace(mapping.LocalPath) || string.IsNullOrWhiteSpace(mapping.RemotePath))
@@ -54,5 +64,9 @@ internal sealed class PathMapping
     public string LocalPath { get; init; } = "";
     public string RemotePath { get; init; } = "";
 }
+
+[System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SyncMode>))]
+internal enum SyncMode { AddOnly, AddAndOverwrite, MirrorLocal }
+internal readonly record struct DirectoryMapping(string LocalPath, string RemotePath);
 
 internal readonly record struct UploadFile(string LocalPath, string RemotePath);

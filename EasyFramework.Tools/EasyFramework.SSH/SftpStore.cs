@@ -20,6 +20,23 @@ internal sealed class SftpStore : IRemoteStore
         catch (SftpPathNotFoundException) { return null; }
     }
 
+    public IReadOnlyList<RemoteEntry> List(string path)
+    {
+        var result = new List<RemoteEntry>();
+        void Visit(string directory)
+        {
+            foreach (var item in _client.ListDirectory(directory).Where(item => item.Name != "." && item.Name != ".."))
+            {
+                result.Add(new RemoteEntry(item.FullName, item.IsDirectory));
+                if (item.IsDirectory) Visit(item.FullName);
+            }
+        }
+        if (_client.Exists(path)) Visit(path);
+        return result;
+    }
+    public void DeleteFile(string path) => _client.DeleteFile(path);
+    public void DeleteDirectory(string path) => _client.DeleteDirectory(path);
+
     public void Upload(string localPath, string remotePath, DateTime lastWriteTimeUtc, Action<long> progress)
     {
         var separator = remotePath.LastIndexOf('/');

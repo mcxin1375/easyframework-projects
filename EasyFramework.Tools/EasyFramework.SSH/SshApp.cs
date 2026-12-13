@@ -22,9 +22,12 @@ internal static class SshApp
             var path = argumentCount == 0 ? Path.Combine(AppContext.BaseDirectory, "EasyFramework.SSH.Config.json") : Path.GetFullPath(args[1]);
             Console.WriteLine($"读取配置：{path}");
             var settings = ReadSettings(path);
+            if (!Enum.IsDefined(settings.SyncMode)) throw new ArgumentException("SyncMode must be AddOnly, AddAndOverwrite, or MirrorLocal.");
             Console.WriteLine("正在扫描本地文件...");
             var files = settings.ResolveFiles(Path.GetDirectoryName(path)!);
+            var directories = settings.ResolveDirectories(Path.GetDirectoryName(path)!);
             Console.WriteLine($"待检查文件：{files.Count}");
+            Console.WriteLine($"同步方式：{settings.SyncMode}");
             using IRemoteStore remote = settings.Protocol.Equals("SFTP", StringComparison.OrdinalIgnoreCase)
                 ? new SftpStore(settings) : new FtpStore(settings);
             Console.WriteLine($"正在连接 {settings.Protocol} 服务器 {settings.Host}...");
@@ -43,7 +46,7 @@ internal static class SshApp
                 lastReportedPercent = percent;
                 Console.WriteLine($"EASYFRAMEWORK_SSH_PROGRESS {completed}/{total} {percent}");
             } : null;
-            var (uploaded, skipped) = FileUploader.Upload(files, remote, reportProgress ? false : null, progress);
+            var (uploaded, skipped) = FileUploader.Upload(files, remote, settings.SyncMode, directories, reportProgress ? false : null, progress);
             Console.WriteLine($"Completed: {uploaded} uploaded, {skipped} unchanged.");
             return 0;
         }
