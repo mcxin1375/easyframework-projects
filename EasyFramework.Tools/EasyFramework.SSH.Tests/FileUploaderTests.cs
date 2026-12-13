@@ -285,6 +285,18 @@ public sealed class FileUploaderTests : IDisposable
         Assert.Equal("a//b", Assert.Single(settings.Directories).LocalPath);
     }
 
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(1, 1)]
+    [InlineData(2, 2)]
+    public void ReadSettings_MapsNumericSyncMode(int value, int expected)
+    {
+        Directory.CreateDirectory(_root);
+        var path = Path.Combine(_root, "numeric-mode.json");
+        File.WriteAllText(path, $"{{\"Protocol\":\"SFTP\",\"Host\":\"server\",\"Username\":\"user\",\"SyncMode\":{value},\"Directories\":[{{\"LocalPath\":\".\",\"RemotePath\":\"/assets\"}}]}}");
+        Assert.Equal((SyncMode)expected, SshApp.ReadSettings(path).SyncMode);
+    }
+
     [Fact]
     public void Run_RejectsInvalidArgumentsAndConfiguration()
     {
