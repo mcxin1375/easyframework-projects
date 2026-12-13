@@ -32,6 +32,34 @@ public sealed class FileUploaderTests : IDisposable
     }
 
     [Fact]
+    public void Upload_AddOnlyLeavesExistingFilesUntouched()
+    {
+        Directory.CreateDirectory(_root);
+        var local = Path.Combine(_root, "asset");
+        File.WriteAllText(local, "new");
+        var remote = new FakeStore();
+        remote.Files["/asset"] = new RemoteFile(3, DateTime.UtcNow.AddDays(-1));
+        Assert.Equal((0, 1), FileUploader.Upload(new[] { new UploadFile(local, "/asset") }, remote, SyncMode.AddOnly));
+        Assert.Empty(remote.Uploaded);
+    }
+
+    [Fact]
+    public void Upload_MirrorLocalDeletesRemoteFilesMissingFromLocalDirectory()
+    {
+        Directory.CreateDirectory(_root);
+        var localDir = Path.Combine(_root, "local");
+        Directory.CreateDirectory(localDir);
+        File.WriteAllText(Path.Combine(localDir, "present"), "ok");
+        var remote = new FakeStore();
+        remote.Files["/assets/present"] = new RemoteFile(2, File.GetLastWriteTimeUtc(Path.Combine(localDir, "present")));
+        remote.Files["/assets/extra"] = new RemoteFile(3, DateTime.UtcNow);
+        FileUploader.Upload(new[] { new UploadFile(Path.Combine(localDir, "present"), "/assets/present") }, remote,
+            SyncMode.MirrorLocal, new[] { new DirectoryMapping(localDir, "/assets") });
+        Assert.Contains("/assets/present", remote.Files.Keys);
+        Assert.DoesNotContain("/assets/extra", remote.Files.Keys);
+    }
+
+    [Fact]
     public void Upload_ReportsOneProgressLineForMultipleFiles()
     {
         Directory.CreateDirectory(_root);
@@ -257,6 +285,18 @@ public sealed class FileUploaderTests : IDisposable
         Assert.Equal("a//b", Assert.Single(settings.Directories).LocalPath);
     }
 
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(1, 1)]
+    [InlineData(2, 2)]
+    public void ReadSettings_MapsNumericSyncMode(int value, int expected)
+    {
+        Directory.CreateDirectory(_root);
+        var path = Path.Combine(_root, "numeric-mode.json");
+        File.WriteAllText(path, $"{{\"Protocol\":\"SFTP\",\"Host\":\"server\",\"Username\":\"user\",\"SyncMode\":{value},\"Directories\":[{{\"LocalPath\":\".\",\"RemotePath\":\"/assets\"}}]}}");
+        Assert.Equal((SyncMode)expected, SshApp.ReadSettings(path).SyncMode);
+    }
+
     [Fact]
     public void Run_RejectsInvalidArgumentsAndConfiguration()
     {
@@ -287,6 +327,9 @@ public sealed class FileUploaderTests : IDisposable
         public bool FailDuringUpload;
         public void Connect() { }
         public RemoteFile? GetFile(string path) => Files.TryGetValue(path, out var file) ? file : null;
+        public IReadOnlyList<RemoteEntry> List(string path) => Files.Keys.Where(key => key.StartsWith(path.TrimEnd('/') + "/", StringComparison.Ordinal)).Select(key => new RemoteEntry(key, false)).ToArray();
+        public void DeleteFile(string path) => Files.Remove(path);
+        public void DeleteDirectory(string path) { }
         public void Upload(string localPath, string remotePath, DateTime lastWriteTimeUtc, Action<long> progress)
         {
             BeforeUpload?.Invoke();
