@@ -8,6 +8,7 @@ internal sealed class SftpStore : IRemoteStore
 
     public SftpStore(UploadSettings settings) => _client = new SftpClient(settings.Host, settings.Port == 0 ? 22 : settings.Port, settings.Username, settings.Password);
     public void Connect() => _client.Connect();
+    public string WorkingDirectory => _client.WorkingDirectory;
 
     public RemoteFile? GetFile(string path)
     {

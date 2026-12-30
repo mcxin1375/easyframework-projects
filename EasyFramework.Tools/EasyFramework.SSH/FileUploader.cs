@@ -3,6 +3,7 @@ internal readonly record struct RemoteFile(long Length, DateTime LastWriteTimeUt
 internal interface IRemoteStore : IDisposable
 {
     void Connect();
+    string WorkingDirectory { get; }
     RemoteFile? GetFile(string path);
     IReadOnlyList<RemoteEntry> List(string path);
     void DeleteFile(string path);
@@ -16,6 +17,20 @@ internal static class FileUploader
 {
     public static (int Uploaded, int Skipped) Upload(IReadOnlyList<UploadFile> files, IRemoteStore remote, SyncMode mode = SyncMode.AddAndOverwrite, IReadOnlyList<DirectoryMapping>? directories = null, bool? interactive = null, Action<int, int, int>? progress = null)
     {
+        if (mode == SyncMode.MirrorLocal && directories is { Count: > 0 })
+        {
+            // FTP and SFTP both list absolute names, even when given a relative directory.
+            string? workingDirectory = null;
+            string Absolute(string path)
+            {
+                if (!path.StartsWith('/')) path = (workingDirectory ??= remote.WorkingDirectory) + "/" + path;
+                return NormalizeRemotePath(path);
+            }
+
+            directories = directories.Select(dir => dir with { RemotePath = Absolute(dir.RemotePath) }).ToArray();
+            files = files.Select(file => file with { RemotePath = Absolute(file.RemotePath) }).ToArray();
+        }
+
         var uploaded = 0;
         var skipped = 0;
         var showUpdates = interactive ?? !Console.IsOutputRedirected;
@@ -102,15 +117,36 @@ internal static class FileUploader
     private static void Mirror(IReadOnlyList<UploadFile> files, IReadOnlyList<DirectoryMapping> directories, IRemoteStore remote)
     {
         var localFiles = files.Select(file => file.RemotePath).ToHashSet(StringComparer.Ordinal);
+        var localDirectories = new HashSet<string>(StringComparer.Ordinal);
         foreach (var mapping in directories)
         {
-            var localDirectories = Directory.EnumerateDirectories(mapping.LocalPath, "*", SearchOption.AllDirectories)
-                .Select(path => CombineRemote(mapping.RemotePath, Path.GetRelativePath(mapping.LocalPath, path).Replace('\\', '/')))
-                .Append(mapping.RemotePath).ToHashSet(StringComparer.Ordinal);
-            var entries = remote.List(mapping.RemotePath);
+            localDirectories.Add(mapping.RemotePath);
+            foreach (var path in Directory.EnumerateDirectories(mapping.LocalPath, "*", SearchOption.AllDirectories))
+                localDirectories.Add(CombineRemote(mapping.RemotePath, Path.GetRelativePath(mapping.LocalPath, path).Replace('\\', '/')));
+        }
+        // Single-file and nested mappings may share a parent with a mirrored directory.
+        foreach (var path in localFiles.Concat(directories.Select(dir => dir.RemotePath)))
+            for (int i = path.LastIndexOf('/'); i > 0; i = path.LastIndexOf('/', i - 1))
+                localDirectories.Add(path[..i]);
+
+        foreach (var mapping in directories)
+        {
+            var entries = remote.List(mapping.RemotePath)
+                .Select(entry => entry with { Path = NormalizeRemotePath(entry.Path) }).ToArray();
+            var prefix = mapping.RemotePath.TrimEnd('/') + "/";
+            if (entries.Any(entry => entry.Path == mapping.RemotePath || !entry.Path.StartsWith(prefix, StringComparison.Ordinal)))
+                throw new IOException($"Remote listing does not match mirror directory {mapping.RemotePath}.");
             foreach (var entry in entries.Where(entry => !entry.IsDirectory && !localFiles.Contains(entry.Path))) remote.DeleteFile(entry.Path);
             foreach (var entry in entries.Where(entry => entry.IsDirectory && !localDirectories.Contains(entry.Path)).OrderByDescending(entry => entry.Path.Length)) remote.DeleteDirectory(entry.Path);
         }
+    }
+
+    private static string NormalizeRemotePath(string path)
+    {
+        var parts = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        if (!path.StartsWith('/') || parts.Contains(".."))
+            throw new ArgumentException($"Cannot resolve mirror path: {path}");
+        return "/" + string.Join("/", parts.Where(part => part != "."));
     }
 
     private static string CombineRemote(string directory, string relative) => directory.TrimEnd('/') + "/" + relative;

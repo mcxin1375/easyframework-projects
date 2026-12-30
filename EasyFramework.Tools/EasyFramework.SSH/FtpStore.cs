@@ -11,6 +11,7 @@ internal sealed class FtpStore : IRemoteStore
         _client.Config.TimeConversion = FtpDate.UTC;
     }
     public void Connect() => _client.Connect();
+    public string WorkingDirectory => _client.GetWorkingDirectory();
 
     public RemoteFile? GetFile(string path)
     {

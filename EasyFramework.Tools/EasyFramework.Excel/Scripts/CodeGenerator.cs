@@ -20,6 +20,7 @@ internal static class CodeGenerator
         var json = string.Join(", ", model.Tables.Select(t => $"new Table{t.ClassName}(root[\"{t.ClassName}Items\"]?.ToObject<{t.ClassName}[]>() ?? Array.Empty<{t.ClassName}>())"));
         var managers = string.Join("\n", model.Tables.Select(t => { var key = t.Fields[0]; return $"    public sealed class Table{t.ClassName}\n    {{\n        public readonly {t.ClassName}[] Items;\n        private readonly Dictionary<{CsType(key.CsType)}, {t.ClassName}> index;\n        public Table{t.ClassName}({t.ClassName}[] items)\n        {{\n            Items = items;\n            index = items.ToDictionary(item => item.{key.CodeName});\n        }}\n        public {t.ClassName}? Get({CsType(key.CsType)} {key.CodeName}) => index.GetValueOrDefault({key.CodeName});\n    }}"; }));
         var loader = """
+#nullable enable annotations
 using System;
 using System.Collections.Generic;
 using System.IO;

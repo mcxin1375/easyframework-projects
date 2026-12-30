@@ -59,6 +59,50 @@ public sealed class FileUploaderTests : IDisposable
         Assert.DoesNotContain("/assets/extra", remote.Files.Keys);
     }
 
+    [Theory]
+    [InlineData("assets")]
+    [InlineData("./assets/")]
+    [InlineData("/home/test/assets")]
+    public void Mirror_UsesServerWorkingDirectoryForRelativeMappings(string path)
+    {
+        Directory.CreateDirectory(_root);
+        var local = Path.Combine(_root, "a.png");
+        File.WriteAllText(local, "image");
+        var remote = new FakeStore();
+        remote.Files["/home/test/assets/extra"] = new RemoteFile(3, DateTime.UtcNow);
+        var settings = Settings(new() { new() { LocalPath = _root, RemotePath = path } }, new());
+        FileUploader.Upload(settings.ResolveFiles(_root), remote, SyncMode.MirrorLocal, settings.ResolveDirectories(_root));
+        Assert.Equal("/home/test/assets/a.png", Assert.Single(remote.Uploaded));
+        Assert.Equal("/home/test/assets/a.png", Assert.Single(remote.Files.Keys));
+    }
+
+    [Fact]
+    public void Mirror_NormalizesListedDirectoryNamesBeforeDeleting()
+    {
+        Directory.CreateDirectory(Path.Combine(_root, "sub"));
+        var remote = new FakeStore
+        {
+            Listing = new[] { new RemoteEntry("/assets/./sub/", true), new RemoteEntry("/assets/unused/", true) }
+        };
+        FileUploader.Upload(Array.Empty<UploadFile>(), remote, SyncMode.MirrorLocal, new[] { new DirectoryMapping(_root, "/assets") });
+        Assert.Equal("/assets/unused", Assert.Single(remote.DeletedDirectories));
+    }
+
+    [Theory]
+    [InlineData("/assets/")]
+    [InlineData("/outside/file")]
+    public void Mirror_InvalidListingDoesNotDeleteEarlierEntries(string invalid)
+    {
+        Directory.CreateDirectory(_root);
+        var remote = new FakeStore
+        {
+            Listing = new[] { new RemoteEntry("/assets/old", true), new RemoteEntry(invalid, true) }
+        };
+        Assert.Throws<IOException>(() => FileUploader.Upload(Array.Empty<UploadFile>(), remote,
+            SyncMode.MirrorLocal, new[] { new DirectoryMapping(_root, "/assets") }));
+        Assert.Empty(remote.DeletedDirectories);
+    }
+
     [Fact]
     public void Upload_ReportsOneProgressLineForMultipleFiles()
     {
@@ -320,16 +364,19 @@ public sealed class FileUploaderTests : IDisposable
 
     private sealed class FakeStore : IRemoteStore
     {
+        public string WorkingDirectory => "/home/test";
         public readonly Dictionary<string, RemoteFile> Files = new();
         public readonly List<string> Uploaded = new();
+        public RemoteEntry[]? Listing;
+        public readonly List<string> DeletedDirectories = new();
         public Action? BeforeUpload;
         public long[]? ProgressSequence;
         public bool FailDuringUpload;
         public void Connect() { }
         public RemoteFile? GetFile(string path) => Files.TryGetValue(path, out var file) ? file : null;
-        public IReadOnlyList<RemoteEntry> List(string path) => Files.Keys.Where(key => key.StartsWith(path.TrimEnd('/') + "/", StringComparison.Ordinal)).Select(key => new RemoteEntry(key, false)).ToArray();
+        public IReadOnlyList<RemoteEntry> List(string path) => Listing ?? Files.Keys.Where(key => key.StartsWith(path.TrimEnd('/') + "/", StringComparison.Ordinal)).Select(key => new RemoteEntry(key, false)).ToArray();
         public void DeleteFile(string path) => Files.Remove(path);
-        public void DeleteDirectory(string path) { }
+        public void DeleteDirectory(string path) => DeletedDirectories.Add(path);
         public void Upload(string localPath, string remotePath, DateTime lastWriteTimeUtc, Action<long> progress)
         {
             BeforeUpload?.Invoke();

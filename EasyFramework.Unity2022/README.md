@@ -32,7 +32,7 @@ git submodule status
 
 1. 在 Unity Hub 中添加并打开仓库内的 `EasyFramework.Unity2022` 目录，等待 Package Manager 完成解析和脚本编译。不要把仓库根目录或 `Packages/easyframework-unity` 当作 Unity 工程目录。
 2. 打开 `Assets/Main/Main.unity`。该场景也是 [EditorBuildSettings.asset](ProjectSettings/EditorBuildSettings.asset) 中启用的启动场景。
-3. 进入 Play 模式。按当前源码设计，`Startup` 会先打开首屏，等待框架初始化后调用 HybridCLR 入口 `HotUpdate.Enter`；业务初始化加载 `ConfigData`，然后进入登录流程。
+3. 进入 Play 模式。`Startup` 先用 Unity Resources 打开首屏，等待框架初始化后调用 HybridCLR 入口 `HotUpdate.Enter`。入口成功后关闭首屏，业务初始化加载 `ConfigData` 并进入登录流程。若 HybridCLR 返回失败，首屏保留并显示错误。
 4. 登录窗口的 **Login** 按钮进入主界面，主界面的 **EnterPlaying** 按钮进入游戏流程，并以 Additive 模式加载 `ScenePlaying`。
 
 这些步骤描述当前源码中的预期流程：示例没有接入实际登录服务，游戏流程当前也没有自动结束或退出时卸载 `ScenePlaying` 的实现。流程与扩展方式见[游戏架构模板](Assets/Scripts/GAME_ARCHITECTURE.md)和[示例项目开发规范](Assets/Scripts/GAME_PROJECT_SPEC.md)。
@@ -53,3 +53,5 @@ git submodule status
 工程测试仅通过命令行模式运行。EditMode 和 PlayMode 的测试命令、筛选条件与结果路径说明见[开发规范中的命令行验证](Assets/Scripts/GAME_PROJECT_SPEC.md#命令行验证)。
 
 本文于 2026-12-09 根据仓库源码和配置进行静态核对；未重新克隆仓库、手动运行完整示例或构建 Player。当前工程的命令行测试结果见[开发规范中的命令行验证](Assets/Scripts/GAME_PROJECT_SPEC.md#命令行验证)；实际运行及目标平台行为需要在相应环境中验证。
+
+示例工程跟踪的 Excel 和 SSH 可执行文件与当前框架包 Tool~ 目录同步。升级时保留工程原有的配置和工作簿模板。框架包、生成器与配套工具的命令行验证见[仓库说明](../README.md#命令行验证)。

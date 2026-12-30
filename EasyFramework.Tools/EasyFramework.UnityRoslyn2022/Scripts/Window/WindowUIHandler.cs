@@ -1,6 +1,5 @@
-﻿using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.Text;
-using System.Text;
+using Microsoft.CodeAnalysis;
+using System.Linq;
 
 namespace EasyFramework.UnityRoslyn
 {
@@ -8,33 +7,22 @@ namespace EasyFramework.UnityRoslyn
     {
         public void Execute(GeneratorExecutionContext context, INamedTypeSymbol classSymbol)
         {
-            foreach (var interfaceSymbol in classSymbol.Interfaces)
+            var contracts = classSymbol.Interfaces.Where(i => i.Matches("IWindowUI")).ToArray();
+            if (contracts.Length == 0 || contracts.All(classSymbol.HasImplementation)) return;
+            if (contracts.Length > 1)
             {
-                if (interfaceSymbol.Name != "IWindowUI")
-                    continue;
-
-                var args = interfaceSymbol.TypeArguments;
-                if (args.Length == 0) continue;
-
-                var className = classSymbol.Name;
-                var typeName = args[0].ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
-                var source = $@"
-    partial class {className}
-    {{
-        public {typeName} UI {{ get; private set; }} = new();
-
-        public void InitializeUI(UnityEngine.GameObject uiObject)
-        {{
-            global::EasyFramework.UnityHelper.AutoSetComponents(UI, uiObject);
-        }}
-    }}
-";
-
-
-                var content = classSymbol.ContainingNamespace.IsGlobalNamespace ? source : Helper.GeneratorNamespaceBodyString(source, classSymbol.ContainingNamespace.ToDisplayString());
-
-                context.AddSource(className + "_WindowUI.g.cs", SourceText.From(content, Encoding.UTF8));
+                Helper.Report(context, classSymbol, "A window can generate only one UI binding.");
+                return;
             }
+
+            var type = contracts[0].TypeArguments[0].ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+            Helper.AddPartial(context, classSymbol, "WindowUI", $@"
+    public {type} UI {{ get; private set; }} = new();
+
+    public void InitializeUI(global::UnityEngine.GameObject uiObject)
+    {{
+        global::EasyFramework.UnityHelper.AutoSetComponents(UI, uiObject);
+    }}");
         }
     }
 }

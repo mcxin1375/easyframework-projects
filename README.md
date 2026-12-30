@@ -41,6 +41,12 @@ git submodule update --init --recursive
 
 框架包在线文档链接指向其独立仓库的 `main` 分支，本地子模块使用的提交可能不同；核对具体版本时，请以本地子模块中的文档和代码为准。
 
+## 命令行验证
+
+在 Windows PowerShell 7 使用 `./Test-EasyFramework.ps1`。默认按 ProjectVersion.txt 查找 Unity Hub 下的编辑器，可传 `-UnityPath` 指定同版本 Unity.exe。需 .NET 10 或更高版本 SDK、.NET 10 Runtime 和可用图形设备。
+
+脚本先执行配套工具测试，再把当前 Unity 工程的 Assets、Packages、ProjectSettings 和 Config 复制到独立临时目录。若本地已有 PackageCache 会一并复用副本。测试不读取已有工具安装目录和发布输出。Unity 通过命令行依次运行 EasyFramework 和 Game 的 EditMode、PlayMode，最后导入包内 Samples 并检查两个示例程序集。测试未发现、失败、无结论、生成器 CS8785 或示例编译失败时脚本会报错。启动时输出的验证目录包含 XML、TRX、日志和工程副本，供排查与 CI 归档。
+
 ## 配套工具
 
 `EasyFramework.Tools` 包含 Excel 配置导出工具 `EasyFramework.Excel`、FTP/SFTP 上传工具 `EasyFramework.SSH` 和 Unity Roslyn 代码生成器 `EasyFramework.UnityRoslyn2022`。使用 .NET 10 SDK 在仓库根目录构建：

@@ -37,3 +37,5 @@ var templates = G.TableLoader.Template.Items;
 `Get` 按 ID 查找，找不到时返回 `null`；`Items` 是表中的全部条目。当前导出配置为 JSON，`LoadFromText` 读取的是 JSON 文本。若将 `OutputDataType` 改为 `binary`，现有的 `ta.text` / `LoadFromText` 加载方式需要相应调整；生成的 `LoadFromFile` 接收的是原始数据文件路径，不是 AssetBundle 文件路径。
 
 当前初始化模板假定 `ConfigData` 存在且内容有效：资源不存在或 JSON 解析失败时，初始化无法继续到登录流程。排查时先核对导出文件名、资源包扫描范围及正在使用的资源版本。完整流程见 [游戏架构模板](../Assets/Scripts/GAME_ARCHITECTURE.md)。
+
+新版导出器在 `Table.Loader.g.cs` 中启用可空引用注解，按键查询时先检查 Get 的返回值。导出遇到损坏的工作簿会停止并报告失败，修复输入后再重新执行。

@@ -1,5 +1,7 @@
 using System.Text;
 using ClosedXML.Excel;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Newtonsoft.Json.Linq;
 using Xunit;
 
@@ -35,7 +37,9 @@ public sealed class ExcelExporterTests : IDisposable
 
         Assert.Equal(0, ExcelExporterApp.Run(["--config", configPath]));
 
-        Assert.Contains("class TableLoader", File.ReadAllText(Path.Combine(code, "Table.Loader.g.cs")));
+        var source = File.ReadAllText(Path.Combine(code, "Table.Loader.g.cs"));
+        Assert.StartsWith("#nullable enable annotations", source);
+        Assert.Contains("class TableLoader", source);
         Assert.True(File.Exists(Path.Combine(code, "Table.Class.g.cs")));
         Assert.True(File.Exists(Path.Combine(code, "Table.Enum.g.cs")));
         Assert.Equal("loader guid", File.ReadAllText(Path.Combine(code, "Table.Loader.g.cs.meta")));
@@ -73,6 +77,38 @@ public sealed class ExcelExporterTests : IDisposable
 
         Assert.True(File.Exists(Path.Combine(_root, "code", "Table.Loader.g.cs")));
         Assert.True(File.Exists(Path.Combine(_root, "data", "ConfigData.json")));
+    }
+
+    [Fact]
+    public void CorruptWorkbook_StopsBeforeReplacingPreviousOutput()
+    {
+        var config = CreateInput("json", "ConfigData");
+        File.WriteAllText(Path.Combine(_root, "input", "broken.xlsx"), "not a valid workbook");
+        var script = Path.Combine(Directory.CreateDirectory(Path.Combine(_root, "code")).FullName, "Table.Loader.g.cs");
+        var data = Path.Combine(Directory.CreateDirectory(Path.Combine(_root, "data")).FullName, "ConfigData.json");
+        File.WriteAllText(script, "previous code");
+        File.WriteAllText(data, "previous data");
+
+        Assert.Equal(1, ExcelExporterApp.Run(["--config", config]));
+        Assert.Equal("previous code", File.ReadAllText(script));
+        Assert.Equal("previous data", File.ReadAllText(data));
+    }
+
+    [Fact]
+    public void GeneratedTables_CompileWithUnityCSharpVersion()
+    {
+        var config = CreateInput("json", "ConfigData");
+        Assert.Equal(0, ExcelExporterApp.Run(["--config", config]));
+        var options = new CSharpParseOptions(LanguageVersion.CSharp9);
+        var sources = Directory.GetFiles(Path.Combine(_root, "code"), "*.g.cs")
+            .Select(path => CSharpSyntaxTree.ParseText(File.ReadAllText(path), options, path));
+        var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
+            .Select(path => MetadataReference.CreateFromFile(path));
+        var assembly = CSharpCompilation.Create("MockTables", sources, references,
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        using var output = new MemoryStream();
+        var result = assembly.Emit(output);
+        Assert.True(result.Success, string.Join(Environment.NewLine, result.Diagnostics));
     }
 
     private string CreateInput(string format, string fileName)

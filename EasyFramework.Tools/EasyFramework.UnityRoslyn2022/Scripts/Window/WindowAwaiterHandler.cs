@@ -1,48 +1,27 @@
-﻿using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.Text;
-using System.Text;
+using Microsoft.CodeAnalysis;
+using System.Linq;
 
 namespace EasyFramework.UnityRoslyn
 {
     public class WindowAwaiterHandler : IInterfaceHandler
     {
-        public void Execute(
-            GeneratorExecutionContext context,
-            INamedTypeSymbol classSymbol)
+        public void Execute(GeneratorExecutionContext context, INamedTypeSymbol classSymbol)
         {
-            foreach (var interfaceSymbol in classSymbol.Interfaces)
+            var contracts = classSymbol.Interfaces.Where(i => i.Matches("IWindowAwaiter")).ToArray();
+            if (contracts.Length == 0 || contracts.All(classSymbol.HasImplementation)) return;
+            if (contracts.Length > 1)
             {
-                if (interfaceSymbol.Name != "IWindowAwaiter")
-                    continue;
-
-                if (interfaceSymbol.TypeArguments.Length != 1)
-                    continue;
-
-                var resultType = interfaceSymbol.TypeArguments[0];
-
-                var namespaceName = classSymbol.ContainingNamespace.ToDisplayString();
-
-                var className = classSymbol.Name;
-
-                var resultTypeName = resultType.ToDisplayString();
-
-                var source =
-$@"
-    using System.Threading.Tasks;
- 
-    public partial class {className}
-    {{
-        public bool TrySetResult(in {resultTypeName} result)
-            => EasyFramework.WindowAwaiter<{resultTypeName}>.TrySetResult(result);
-
-        public Task<{resultTypeName}> WaitResultAsync()
-            => EasyFramework.WindowAwaiter<{resultTypeName}>.GetAwaiter();
-    }}
-";
-                var conent = classSymbol.ContainingNamespace.IsGlobalNamespace ? source : Helper.GeneratorNamespaceBodyString(source, classSymbol.ContainingNamespace.ToDisplayString());
-
-                context.AddSource(className + "_WindowAwaiter.g.cs", SourceText.From(conent, Encoding.UTF8));
+                Helper.Report(context, classSymbol, "A window can generate only one result type.");
+                return;
             }
+
+            var result = contracts[0].TypeArguments[0].ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+            Helper.AddPartial(context, classSymbol, "WindowAwaiter", $@"
+    private global::EasyFramework.WindowAwaiter<{result}> _windowAwaiter;
+
+    public bool TrySetResult(in {result} result) => _windowAwaiter.TrySetResult(in result);
+    public global::EasyFramework.ETask<{result}> WaitResultAsync() => _windowAwaiter.WaitResultAsync();
+    void global::EasyFramework.IWindowAwaiter.CancelWait() => _windowAwaiter.CancelWait();");
         }
     }
 }

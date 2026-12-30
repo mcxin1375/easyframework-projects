@@ -7,7 +7,7 @@
 | `EasyFramework.Excel` | 将 Excel 工作簿导出为 C# 表类型和 JSON 或二进制数据。 |
 | `EasyFramework.SSH` | 按配置通过 SFTP 或 FTP 上传目录和文件。 |
 | `EasyFramework.UnityRoslyn2022` | 在编译期为框架接口等生成代码，例如窗口 UI 绑定和参数接口成员。 |
-| `EasyFramework.Excel.Tests` / `EasyFramework.SSH.Tests` | Excel 导出和文件上传工具的测试项目。 |
+| `EasyFramework.Excel.Tests` / `EasyFramework.SSH.Tests` / `EasyFramework.UnityRoslyn2022.Tests` | 验证导表、镜像上传以及生成器源码与包内 DLL 的实际编译行为。 |
 
 ## 构建源码
 
@@ -17,7 +17,7 @@
 dotnet build EasyFramework.Tools/EasyFramework.Tools.slnx
 ```
 
-该解决方案包含三个工具项目以及 Excel 和 SSH 的测试项目。Excel 和 SSH 面向 `net10.0`，Roslyn 生成器面向 `netstandard2.0`。默认构建产物放在各项目的 `bin/<配置>/<目标框架>/` 目录；构建不会自动把产物更新到框架包或 Unity 工程。
+该解决方案包含三个工具项目以及 各自对应的测试项目。Excel 和 SSH 面向 `net10.0`，Roslyn 生成器面向 `netstandard2.0`。默认构建产物放在各项目的 `bin/<配置>/<目标框架>/` 目录；构建不会自动把产物更新到框架包或 Unity 工程。
 
 ## 发布和安装
 
@@ -31,6 +31,8 @@ dotnet build EasyFramework.Tools/EasyFramework.Tools.slnx
 
 ## Excel 配置表导出
 
+任一参与导出的工作簿读取失败时，导出在生成代码与数据前终止并返回非零退出码。暂不发布的工作簿可用 `#` 开头的文件名或目录名排除。导出测试同时用 C# 9 编译生成代码。
+
 导出器的默认配置为可执行文件同目录的 `EasyFramework.Excel.Config.json`，也可通过 `--config <配置文件路径>` 指定。配置中的输入和输出目录相对于该配置文件所在目录；输入目录、代码输出目录和数据输出目录不能相同或互相包含。工具的默认配置与示例工程的配置不同。
 
 示例工程的配置位于 `EasyFramework.Unity2022/EasyFramework.Tools/EasyFramework.Excel/EasyFramework.Excel.Config.json`，由命令行批处理和 Unity 的 ExcelImporter 共用：
@@ -42,6 +44,8 @@ dotnet build EasyFramework.Tools/EasyFramework.Tools.slnx
 批处理和 Unity 导入器先导出到临时目录，再复制生成文件；旧的不同名生成文件不会自动删除。配置字段、运行时加载及旧文件迁移见[示例工程配置表说明](../EasyFramework.Unity2022/Config/README.md)和框架包的 [ExcelImporter](https://github.com/mcxin1375/easyframework-unity/blob/main/Documentation/Editor/ExcelImporter.md)。
 
 ## SSH 上传
+
+`MirrorLocal` 会删除目标目录的多余内容。FTP 和 SFTP 的相对路径按登录工作目录解析后统一比较，镜像目录映射请勿包含 `..`，并使用专用目录。
 
 在 Unity 的 `Project Settings > EasyFramework Tools > SSHUploader` 选择并编辑配置，设置协议、连接信息以及目录或文件映射。默认执行会打开独立命令行窗口，Unity 不等待上传完成；`SSHUploader - Execute Sync` 同步等待并显示进度。命令行可执行文件默认读取同目录的 `EasyFramework.SSH.Config.json`，也支持通过 `--config <配置文件路径>` 选择配置。
 

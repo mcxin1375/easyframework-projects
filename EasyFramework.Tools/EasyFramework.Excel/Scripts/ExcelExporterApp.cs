@@ -40,12 +40,16 @@ internal static class ExcelExporterApp
                 try
                 {
                     Console.WriteLine($"Processing: {file}");
-                    using var workbook = new XLWorkbook(file);
+                    using var input = File.OpenRead(file);
+                    using var workbook = new XLWorkbook(input);
                     EnumParser.Read(workbook, file, model);
                     TableParser.Read(workbook, file, model);
                     Console.WriteLine($"Completed: {file}");
                 }
-                catch (Exception ex) when (ex is not ExportException) { Console.Error.WriteLine($"WARN: skipped '{file}': {ex.Message}"); }
+                catch (Exception ex) when (ex is not ExportException)
+                {
+                    throw new ExportException($"Cannot read workbook '{file}': {ex.Message}");
+                }
             }
             model.Validate();
             CodeGenerator.Write(codeDirectory, model);

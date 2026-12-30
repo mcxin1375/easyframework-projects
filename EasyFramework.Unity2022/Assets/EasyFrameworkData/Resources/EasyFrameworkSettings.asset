@@ -20,7 +20,6 @@ MonoBehaviour:
   dlcVersionIndex: 1
   dlcDownloadLog: 1
   downloadParallel: 3
-  unzipParallel: 3
   maxRetryCount: 3
   retryDelayMs: 1000
   uiRoot: {fileID: 0}
