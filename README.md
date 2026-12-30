@@ -35,6 +35,7 @@ git submodule update --init --recursive
 
 ## 文档导航
 
+- **框架调研与演进**：[GitHub 开源 Unity 游戏框架对比](Documentation/UnityFrameworkComparison.md) 和 [EasyFramework 1.0.10 优化方案](Documentation/EasyFrameworkOptimization.md)。
 - **示例工程架构与开发**：[游戏架构模板](EasyFramework.Unity2022/Assets/Scripts/GAME_ARCHITECTURE.md)介绍启动和业务流程；[示例项目开发规范](EasyFramework.Unity2022/Assets/Scripts/GAME_PROJECT_SPEC.md)介绍程序集、窗口和 Manager 约定。
 - **配置表与工具**：[示例工程配置表](EasyFramework.Unity2022/Config/README.md)介绍导表、资源构建和运行时加载；[配套工具指南](EasyFramework.Tools/README.md)介绍工具源码、发布和安装；本文件的[配套工具](#配套工具)章节提供常用命令。
 - **框架包接入与模块**：[框架包 README](https://github.com/mcxin1375/easyframework-unity/blob/main/README.md)、[快速开始](https://github.com/mcxin1375/easyframework-unity/blob/main/Documentation/GettingStarted.md)、[示例索引](https://github.com/mcxin1375/easyframework-unity/blob/main/Documentation/Examples.md)及 [F 总览](https://github.com/mcxin1375/easyframework-unity/blob/main/Documentation/Runtime/F.md)。
